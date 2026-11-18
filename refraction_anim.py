@@ -4,7 +4,7 @@ import numpy as np
 from annotated_types import Literal
 
 # Divided by 10^6
-refractive_indices = {
+REFRACTIVE_INDICES = {
     "vacuum": 1000000,
     "helium": 1000036,
     "air_100c": 1000214,
@@ -27,14 +27,14 @@ LIGHT_LINE_KWARGS = {"stroke_color": LIGHT_COLOR, "stroke_width": 4, "stroke_opa
 # Helpers
 def get_refraction_angle_deg_snells_law(incident_angle_deg: int | float, material_a: str, material_b: str) -> float:
     return (
-        np.arcsin(refractive_indices[material_a] * np.sin(incident_angle_deg * DEGREES) / refractive_indices[material_b])
+        np.arcsin(REFRACTIVE_INDICES[material_a] * np.sin(incident_angle_deg * DEGREES) / REFRACTIVE_INDICES[material_b])
         * 180
         / np.pi
     )
 
 
 def get_refracted_light_wavelength(incident_wavelength, material_a: str, material_b: str) -> float:
-    return incident_wavelength * refractive_indices[material_a] / refractive_indices[material_b]
+    return incident_wavelength * REFRACTIVE_INDICES[material_a] / REFRACTIVE_INDICES[material_b]
 
 
 def create_refracted_light_line(
@@ -437,7 +437,7 @@ class Refraction(Scene):
         # MATERIAL_TYPE_B = "vacuum"
         # MATERIAL_TYPE_A = "glass"
 
-        if refractive_indices[MATERIAL_TYPE_A] <= refractive_indices[MATERIAL_TYPE_B]:
+        if REFRACTIVE_INDICES[MATERIAL_TYPE_A] <= REFRACTIVE_INDICES[MATERIAL_TYPE_B]:
             refractive_material.align_to(max_x * LEFT + interface_y * UP, UL)
             
         else:
