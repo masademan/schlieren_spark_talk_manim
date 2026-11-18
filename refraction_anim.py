@@ -441,7 +441,7 @@ class Refraction(Scene):
             refractive_material.align_to(max_x * LEFT + interface_y * UP, UL)
             
         else:
-            refractive_material.align_to(max_x * LEFT + max_y * UP, UL)
+            refractive_material.align_to(max_x * LEFT + interface_y * UP, DL)
         self.add(refractive_material)
 
         INCIDENT_ANGLE = 10
