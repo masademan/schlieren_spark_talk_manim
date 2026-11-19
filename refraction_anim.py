@@ -544,14 +544,14 @@ class Refraction(Scene):
         self.add(refractive_material)
 
         # -- Creating text
-        # self.wait(2)  # Edit later to fit speaking rate
+        self.wait(2)  # Edit later to fit speaking rate
         material_text_a, material_text_b = create_material_text(
             MATERIAL_TYPE_A, MATERIAL_TYPE_B, max_x, max_y, interface_y, buffer=0.25
         )
         self.play(Write(material_text_a), Write(material_text_b), run_time=2.5)
 
         # -- Draw light waves A
-        # self.wait(2)  # Edit later to fit speaking rate
+        self.wait(2)  # Edit later to fit speaking rate
         INCIDENT_ANGLE = 20
         WAVE_WIDTH = 1
         INCIDENT_WAVELENGTH = 0.5
@@ -562,22 +562,20 @@ class Refraction(Scene):
         self.play(Create(light_waves_a), rate_func=linear)
 
         # -- Animate light waves A pt. 1
-        # self.wait(2)  # Edit later to fit speaking rate
+        self.wait(2)  # Edit later to fit speaking rate
         self.play(offset_a.animate(run_time=7, rate_func=rate_func_ramp_up).set_value(8))
 
         # -- Animate light waves A pt. 2
-        # self.wait(2)  # Edit later to fit speaking rate
         self.play(
-            offset_a.animate(run_time=10, rate_func=linear).set_value(19.5),
+            offset_a.animate(run_time=10, rate_func=rate_func_ramp_down).set_value(19.5),
             angle_i_wave_a.animate(run_time=6).set_value(80),
         )
 
         # -- Uncreate light waves A
-        # self.wait(2)  # Edit later to fit speaking rate
+        self.wait(2)  # Edit later to fit speaking rate
         self.play(Uncreate(light_waves_a), rate_func=linear)
 
         # -- Swap materials
-        # self.wait(2)  # Edit later to fit speaking rate
         self.play(
             *switch_material_and_text_pos(
                 MATERIAL_TYPE_A,
@@ -594,31 +592,30 @@ class Refraction(Scene):
         MATERIAL_TYPE_A, MATERIAL_TYPE_B = MATERIAL_TYPE_B, MATERIAL_TYPE_A
 
         # -- Draw light waves B
-        # self.wait(2)  # Edit later to fit speaking rate
         offset_b, angle_i_wave_b, light_waves_b = create_animated_light_waves(
             INCIDENT_ANGLE, MATERIAL_TYPE_A, MATERIAL_TYPE_B, INCIDENT_WAVELENGTH, height, WAVE_WIDTH, interface_y
         )
         self.play(Create(light_waves_b), rate_func=linear)
 
         # -- Animate light waves B pt. 1
-        # self.wait(2)  # Edit later to fit speaking rate
+        self.wait(2)  # Edit later to fit speaking rate
         self.play(offset_b.animate(run_time=7, rate_func=rate_func_ramp_up).set_value(8))
 
         # -- Animate light waves B pt. 2
-        # self.wait(2)  # Edit later to fit speaking rate
         self.play(
-            offset_b.animate(run_time=10, rate_func=linear).set_value(19.5),
+            offset_b.animate(run_time=10, rate_func=rate_func_ramp_down).set_value(19.5),
             angle_i_wave_b.animate(run_time=2).set_value(39),
         )
 
         # -- Uncreate light waves B and Create light line B
-        # self.wait(2)  # Edit later to fit speaking rate
+        self.wait(1)  # Edit later to fit speaking rate
         angle_i_line_b, light_line_b = create_animated_light_lines(
             angle_i_wave_b.get_value(), MATERIAL_TYPE_A, MATERIAL_TYPE_B, height, interface_y
         )
         self.play(Uncreate(light_waves_b), Create(light_line_b), rate_func=linear)
 
         # -- Animate light line B
+        self.wait(2)  # Edit later to fit speaking rate
         self.play(angle_i_line_b.animate.set_value(-25), run_time=4)
         self.play(angle_i_line_b.animate.set_value(20), run_time=4)
 
@@ -630,7 +627,6 @@ class Refraction(Scene):
         )
 
         # -- Swap materials
-        # self.wait(2)  # Edit later to fit speaking rate
         self.play(
             *switch_material_and_text_pos(
                 MATERIAL_TYPE_A,
@@ -647,17 +643,18 @@ class Refraction(Scene):
         MATERIAL_TYPE_A, MATERIAL_TYPE_B = MATERIAL_TYPE_B, MATERIAL_TYPE_A
 
         # -- Create light line A
-        # self.wait(2)  # Edit later to fit speaking rate
         angle_i_line_a, light_line_a = create_animated_light_lines(
             INCIDENT_ANGLE, MATERIAL_TYPE_A, MATERIAL_TYPE_B, height, interface_y
         )
         self.play(Create(light_line_a), rate_func=linear)
 
         # -- Animate light line A
+        self.wait(2)  # Edit later to fit speaking rate
         self.play(angle_i_line_a.animate.set_value(-50), run_time=4)
         self.play(angle_i_line_a.animate.set_value(80), run_time=4)
 
         # -- Uncreate light line A
+        self.wait(0.75)  # Edit later to fit speaking rate
         light_line_a.clear_updaters()
         self.play(
             LaggedStart(*[Uncreate(line, rate_func=linear) for line in reversed(light_line_a)], lag_ratio=1),
@@ -666,4 +663,8 @@ class Refraction(Scene):
         )
 
         # -- Uncreate text
+        self.wait(0.25)  # Edit later to fit speaking rate
         self.play(Unwrite(material_text_a), Unwrite(material_text_b), run_time=2.5)
+
+        # -- Wait a bit afterwards
+        self.wait(1)
