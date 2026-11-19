@@ -11,7 +11,7 @@ REFRACTIVE_INDICES = {
     "air_40c": 1000255,
     "air_22c": 1000271,
     "air_stp": 1000293,
-    "co2": 1000450,
+    "CO2": 1000450,
     "water": 1333000,
     "glass": 1520000,
     "titanium_dioxide": 2700000,
@@ -339,7 +339,10 @@ def format_material(material: str) -> str:
     # Uppercase the first letter
     uppercased_text = spaced_text[0].upper() + spaced_text[1:]
 
-    return uppercased_text
+    # Add refractive index
+    index_text = uppercased_text + f"\n{REFRACTIVE_INDICES[material]/1_000_000}"
+
+    return index_text
 
 
 def create_material_text(
@@ -349,7 +352,7 @@ def create_material_text(
     max_y: int | float,
     interface_y: int | float,
     buffer: int | float,
-) -> VGroup[Text]:
+) -> tuple[Text, Text]:
     text_a = format_material(material_a)
     text_b = format_material(material_b)
 
@@ -359,7 +362,7 @@ def create_material_text(
     material_text_b = Text(text_b, font_size=40)
     material_text_b.align_to(max_x * RIGHT + interface_y * UP + abs(buffer) * (LEFT + DOWN), UR)
 
-    return VGroup(material_text_a, material_text_b)
+    return material_text_a, material_text_b
 
 
 # Scene
@@ -439,7 +442,6 @@ class Refraction(Scene):
 
         if REFRACTIVE_INDICES[MATERIAL_TYPE_A] <= REFRACTIVE_INDICES[MATERIAL_TYPE_B]:
             refractive_material.align_to(max_x * LEFT + interface_y * UP, UL)
-            
         else:
             refractive_material.align_to(max_x * LEFT + interface_y * UP, DL)
         self.add(refractive_material)
@@ -447,8 +449,8 @@ class Refraction(Scene):
         INCIDENT_ANGLE = 10
 
         # -- Draw material text
-        material_text = create_material_text(MATERIAL_TYPE_A, MATERIAL_TYPE_B, max_x, max_y, interface_y, buffer=0.25)
-        self.play(Write(material_text))
+        material_text_a, material_text_b = create_material_text(MATERIAL_TYPE_A, MATERIAL_TYPE_B, max_x, max_y, interface_y, buffer=0.25)
+        self.play(Write(material_text_a), Write(material_text_b))
 
         # -- Draw light waves
         WAVE_WIDTH = 1
