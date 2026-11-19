@@ -339,7 +339,7 @@ def format_material(material: str) -> str:
     uppercased_text = spaced_text[0].upper() + spaced_text[1:]
 
     # Add refractive index
-    index_text = uppercased_text + f"\n{REFRACTIVE_INDICES[material]/1_000_000}"
+    index_text = uppercased_text + f"\n{REFRACTIVE_INDICES[material]/1_000_000:.2f}"
 
     return index_text
 
@@ -393,12 +393,17 @@ def switch_material_and_text_pos(
     return animations
 
 
+rate_exponent = 1.25
 def rate_func_ramp_up(t: float) -> float:
-    return t
+    # return t
+    return t**rate_exponent
+    # return smooth(t / 2) * 2
 
 
 def rate_func_ramp_down(t: float) -> float:
-    return t
+    # return t
+    return 1 - rate_func_ramp_up(1 - t)
+    # return smooth((t + 1) / 2) * 2 - 1
 
 
 # Scene
