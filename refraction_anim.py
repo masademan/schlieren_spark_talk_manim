@@ -365,6 +365,30 @@ def create_material_text(
     return material_text_a, material_text_b
 
 
+def switch_material_and_text_pos(
+    material_a: str,
+    material_b: str,
+    refractive_material: VGroup,
+    material_text_a: Text,
+    material_text_b: Text,
+    max_x: int | float,
+    max_y: int | float,
+    interface_y: int | float,
+    buffer: int | float,
+) -> list[Animation]:
+    animations = []
+
+    if REFRACTIVE_INDICES[material_a] > REFRACTIVE_INDICES[material_b]:
+        animations.append(refractive_material.animate.align_to(max_x * LEFT + interface_y * UP, UL))
+    else:
+        animations.append(refractive_material.animate.align_to(max_x * LEFT + interface_y * UP, DL))
+
+    animations.append(material_text_a.animate.align_to(max_x * RIGHT + interface_y * UP + abs(buffer) * (LEFT + DOWN), UR))
+    animations.append(material_text_b.animate.align_to(max_x * RIGHT + max_y * UP + abs(buffer) * (LEFT + DOWN), UR))
+
+    return animations
+
+
 # Scene
 class Refraction(Scene):
     def construct(self):
@@ -449,8 +473,25 @@ class Refraction(Scene):
         INCIDENT_ANGLE = 10
 
         # -- Draw material text
-        material_text_a, material_text_b = create_material_text(MATERIAL_TYPE_A, MATERIAL_TYPE_B, max_x, max_y, interface_y, buffer=0.25)
+        material_text_a, material_text_b = create_material_text(
+            MATERIAL_TYPE_A, MATERIAL_TYPE_B, max_x, max_y, interface_y, buffer=0.25
+        )
         self.play(Write(material_text_a), Write(material_text_b))
+
+        # -- Switch materials
+        self.play(
+            *switch_material_and_text_pos(
+                MATERIAL_TYPE_A,
+                MATERIAL_TYPE_B,
+                refractive_material,
+                material_text_a,
+                material_text_b,
+                max_x,
+                max_y,
+                interface_y,
+                0.25,
+            )
+        )
 
         # -- Draw light waves
         WAVE_WIDTH = 1
