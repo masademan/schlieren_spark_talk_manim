@@ -157,7 +157,6 @@ def create_light_waves_(
     # Waves from A
     wave_a_intersected_cutoff = []
     a_vector = np.sin(incident_angle_deg * DEGREES) * LEFT + np.cos(incident_angle_deg * DEGREES) * UP
-    # print(-np.tan(incident_angle_deg * DEGREES) * wave_width / 2 + (-offset) % incident_wavelength)
     epsilon = 0.001
     a_wave_start = (
         np.tan(incident_angle_deg * DEGREES) * (wave_width / 2 - epsilon / np.sin(incident_angle_deg * DEGREES))
@@ -389,6 +388,14 @@ def switch_material_and_text_pos(
     return animations
 
 
+def rate_func_ramp_up(t: float) -> float:
+    return t
+
+
+def rate_func_ramp_down(t: float) -> float:
+    return t
+
+
 # Scene
 class Refraction(Scene):
     def construct(self):
@@ -428,8 +435,7 @@ class Refraction(Scene):
 
         refractive_material = VGroup(medium_separator_top, refractive_material_body, medium_separator_bottom)
 
-        self.embed()
-
+        """
         # -- Creating background
         MATERIAL_TYPE_A = "vacuum"
         MATERIAL_TYPE_B = "glass"
@@ -518,3 +524,45 @@ class Refraction(Scene):
         # -- Animate light line
         self.play(angle_i_line.animate.set_value(-30), run_time=5)
         self.play(angle_i_line.animate.set_value(45), run_time=5)
+        """
+
+        # self.embed()
+
+        # -- Creating background
+        MATERIAL_TYPE_A = "vacuum"
+        MATERIAL_TYPE_B = "glass"
+
+        if REFRACTIVE_INDICES[MATERIAL_TYPE_A] <= REFRACTIVE_INDICES[MATERIAL_TYPE_B]:
+            refractive_material.align_to(max_x * LEFT + interface_y * UP, UL)
+        else:
+            refractive_material.align_to(max_x * LEFT + interface_y * UP, DL)
+        self.add(refractive_material)
+
+        # -- Creating text
+        # self.wait(2)  # Edit later to fit speaking rate
+        material_text_a, material_text_b = create_material_text(
+            MATERIAL_TYPE_A, MATERIAL_TYPE_B, max_x, max_y, interface_y, buffer=0.25
+        )
+        self.play(Write(material_text_a), Write(material_text_b), run_time=2.5)
+
+        # -- Draw light waves
+        # self.wait(2)  # Edit later to fit speaking rate
+        INCIDENT_ANGLE = 20
+        WAVE_WIDTH = 1
+        INCIDENT_WAVELENGTH = 0.5
+
+        offset, angle_i_wave, light_waves = create_animated_light_waves(
+            INCIDENT_ANGLE, MATERIAL_TYPE_A, MATERIAL_TYPE_B, INCIDENT_WAVELENGTH, height, WAVE_WIDTH, interface_y
+        )
+        self.play(Create(light_waves))
+
+        # -- Animate light waves pt. 1
+        # self.wait(2)  # Edit later to fit speaking rate
+        self.play(offset.animate(run_time=7, rate_func=rate_func_ramp_up).set_value(8))
+
+        # -- Animate light waves pt. 2
+        # self.wait(2)  # Edit later to fit speaking rate
+        self.play(
+            offset.animate(run_time=10, rate_func=linear).set_value(19.5),
+            angle_i_wave.animate(run_time=6).set_value(80),
+        )
