@@ -393,10 +393,6 @@ def switch_material_and_text_pos(
     return animations
 
 
-# def uncreate_light_line_anim(light_line: VGroup[Line]) -> list[Animation]:
-#     return LaggedStart(*[Uncreate(line) for line in reversed(light_line)], lag_ratio=0.75)
-
-
 def rate_func_ramp_up(t: float) -> float:
     return t
 
@@ -535,7 +531,7 @@ class Refraction(Scene):
         self.play(angle_i_line.animate.set_value(45), run_time=5)
         """
 
-        # self.embed()
+        self.embed()
 
         # -- Creating background
         MATERIAL_TYPE_A = "vacuum"
@@ -649,3 +645,25 @@ class Refraction(Scene):
             )
         )
         MATERIAL_TYPE_A, MATERIAL_TYPE_B = MATERIAL_TYPE_B, MATERIAL_TYPE_A
+
+        # -- Create light line A
+        # self.wait(2)  # Edit later to fit speaking rate
+        angle_i_line_a, light_line_a = create_animated_light_lines(
+            INCIDENT_ANGLE, MATERIAL_TYPE_A, MATERIAL_TYPE_B, height, interface_y
+        )
+        self.play(Create(light_line_a), rate_func=linear)
+
+        # -- Animate light line A
+        self.play(angle_i_line_a.animate.set_value(-50), run_time=4)
+        self.play(angle_i_line_a.animate.set_value(80), run_time=4)
+
+        # -- Uncreate light line A
+        light_line_a.clear_updaters()
+        self.play(
+            LaggedStart(*[Uncreate(line, rate_func=linear) for line in reversed(light_line_a)], lag_ratio=1),
+            rate_func=linear,
+            run_time=1,
+        )
+
+        # -- Uncreate text
+        self.play(Unwrite(material_text_a), Unwrite(material_text_b), run_time=2.5)
