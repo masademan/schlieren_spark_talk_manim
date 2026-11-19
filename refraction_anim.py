@@ -531,7 +531,7 @@ class Refraction(Scene):
         self.play(angle_i_line.animate.set_value(45), run_time=5)
         """
 
-        self.embed()
+        # self.embed()
 
         # -- Creating background
         MATERIAL_TYPE_A = "vacuum"
