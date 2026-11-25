@@ -8,6 +8,80 @@ from math import ceil
 # TODO: After making this one, finish the double mirror and 0 mirror setup (0 mirror uses lenses)
 
 
+class Camera:
+    def __init__(
+        self,
+        body_width: int | float,
+        body_height: int | float,
+        lens_diameter: int | float,
+        lens_length: int | float,
+        center_of_body: Vector3D = ORIGIN,
+        angle_deg: int | float = 0,
+    ) -> None:
+        self.body_width = abs(body_width)
+        self.body_height = abs(body_height)
+
+        self.lens_diameter = abs(lens_diameter)
+        self.lens_length = abs(lens_length)
+
+        self.center_of_body = center_of_body
+
+        self.angle_deg = angle_deg
+
+    def rotate_by_deg(self, deg: int | float) -> None:
+        self.angle_deg += deg
+
+    def set_angle_deg(self, deg: int | float) -> None:
+        self.angle_deg = deg
+
+    def deg_change_to_look_at_point(self, point: Vector3D) -> int | float:
+        viewing_vector = point - self.center_of_body
+
+        return np.atan2(viewing_vector[1], viewing_vector[0]) / DEGREES
+
+    def look_at_point(self, point: Vector3D) -> None:
+        self.angle_deg = self.deg_change_to_look_at_point(point)
+
+    def move_by(self, vector: Vector3D) -> None:
+        self.center_of_body += vector
+
+    def move_to(self, point: Vector3D) -> None:
+        self.center_of_body = point
+
+    def create_camera(
+        self, camera_color: ManimColor, lens_color: ManimColor, outline_color: ManimColor = WHITE
+    ) -> VGroup[Rectangle]:
+        camera_group = VGroup()
+
+        # Camera body rect.
+        body = Rectangle(
+            width=self.body_width,
+            height=self.body_height,
+            color=outline_color,
+            fill_color=camera_color,
+            fill_opacity=1,
+        )
+        body.move_to(self.center_of_body)
+        camera_group.add(body)
+
+        # Camera lens rect.
+        lens = Rectangle(
+            width=self.lens_length,
+            height=self.lens_diameter,
+            color=outline_color,
+            fill_color=lens_color,
+            fill_opacity=1,
+        )
+        lens.move_to(self.center_of_body)
+        lens.shift(RIGHT * (self.lens_length + self.body_width) / 2)
+        camera_group.add(lens)
+
+        # Camera rotation
+        camera_group.rotate(self.angle_deg * DEGREES, about_point=self.center_of_body)
+
+        return camera_group
+
+
 # Helpers
 def make_grid(
     max_x: int | float,
@@ -52,13 +126,41 @@ def make_grid(
 
         # Vertical grid lines
         for x in range(tick_resolution, ceil(max_x) + 1, tick_resolution):
-            grid_lines_vgroup.add(Line(x * RIGHT + max_y * UP, x * RIGHT + max_y * DOWN, stroke_width=grid_line_width, stroke_color=grid_faded_color))
-            grid_lines_vgroup.add(Line(x * LEFT + max_y * UP, x * LEFT + max_y * DOWN, stroke_width=grid_line_width, stroke_color=grid_faded_color))
+            grid_lines_vgroup.add(
+                Line(
+                    x * RIGHT + max_y * UP,
+                    x * RIGHT + max_y * DOWN,
+                    stroke_width=grid_line_width,
+                    stroke_color=grid_faded_color,
+                )
+            )
+            grid_lines_vgroup.add(
+                Line(
+                    x * LEFT + max_y * UP,
+                    x * LEFT + max_y * DOWN,
+                    stroke_width=grid_line_width,
+                    stroke_color=grid_faded_color,
+                )
+            )
 
         # Horizontal grid lines
         for y in range(tick_resolution, ceil(max_y) + 1, tick_resolution):
-            grid_lines_vgroup.add(Line(y * UP + max_x * LEFT, y * UP + max_x * RIGHT, stroke_width=grid_line_width, stroke_color=grid_faded_color))
-            grid_lines_vgroup.add(Line(y * DOWN + max_x * LEFT, y * DOWN + max_x * RIGHT, stroke_width=grid_line_width, stroke_color=grid_faded_color))
+            grid_lines_vgroup.add(
+                Line(
+                    y * UP + max_x * LEFT,
+                    y * UP + max_x * RIGHT,
+                    stroke_width=grid_line_width,
+                    stroke_color=grid_faded_color,
+                )
+            )
+            grid_lines_vgroup.add(
+                Line(
+                    y * DOWN + max_x * LEFT,
+                    y * DOWN + max_x * RIGHT,
+                    stroke_width=grid_line_width,
+                    stroke_color=grid_faded_color,
+                )
+            )
 
     # Label text
     label_text = []
@@ -94,10 +196,6 @@ def make_grid(
     return grid_lines_vgroup, label_text_vgroup
 
 
-def make_camera():
-    pass
-
-
 def make_mirror(
     mirror_radius: int | float,
     mirror_focal_len: int | float,
@@ -124,14 +222,27 @@ def make_mirror(
     ]
 
 
-def make_blocker():
+def make_blocker(
+    height: int | float,
+    width: int | float,
+    edge_angle_deg: int | float = 45,  # 90 deg for a flat edge, or lower for a sharper edge
+):
     pass
 
 
-def make_light_rays():
+def make_light_rays(
+    light_origin: Vector3D,
+    top_of_mirror: Vector3D,
+    bottom_of_mirror: Vector3D,
+    num_rays: int,  # Min is 2, throw error if it's less than 2
+) -> tuple[
+    VGroup[Line], VGroup[Line]
+]:  # 2 VGroups, 1 for the light going to the mirror, and the other one for the reflection
     # Maybe include the angle ranges + resolution of light rays
     pass
 
+
+CAMERA_COLOR = ManimColor("#565656")
 
 # Scene
 class SchlierenSetup(Scene):
@@ -145,10 +256,18 @@ class SchlierenSetup(Scene):
 
         # print(max_x, max_y)
 
-        # self.embed()
+        self.embed()
 
         # -- Draw grid
         self.play(*[Create(item) for item in make_grid(max_x, max_y, 0.5, font_size=16, flip_y_labels=True, do_grid=True)])
 
         # -- Draw mirror
-        self.play(*[Create(item) for item in make_mirror(1, 1)])
+        # self.play(*[Create(item) for item in make_mirror(1, 1)])
+
+        # -- Draw camera
+        # camera = Camera(0.5, 1, 0.5, 0.25, UP*2)
+        # point = np.array([-2, -1, 0])
+        # camera.look_at_point(point)
+        # self.add(Dot(point))
+        # self.add(Line(camera.center_of_body, point))
+        # self.add(camera.create_camera(CAMERA_COLOR, CAMERA_COLOR))
