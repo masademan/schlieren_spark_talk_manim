@@ -340,7 +340,7 @@ class SchlierenSetup(Scene):
 
         # print(max_x, max_y)
 
-        self.embed()
+        # self.embed()
 
         """
         # -- Draw grid
@@ -395,13 +395,13 @@ class SchlierenSetup(Scene):
         """
 
         # -- Add grid
-        grid, labels = make_grid(max_x, max_y, 0.5, font_size=16, flip_y_labels=True, do_grid=True)
-        self.add(grid)
-        self.add(labels)
+        # grid, labels = make_grid(max_x, max_y, 0.5, font_size=16, flip_y_labels=True, do_grid=True)
+        # self.add(grid)
+        # self.add(labels)
 
         # -- Add mirror
         mirror, center_of_curvature = make_mirror(
-            2,
+            3,
             5.5,
             [6.5, 0, 0],
             -1,
@@ -411,10 +411,10 @@ class SchlierenSetup(Scene):
         center_of_curvature_point = center_of_curvature.get_center()
 
         # -- Add outgoing light rays
-        focus_offset = 0.25
+        focus_offset = 0.1
         light_focus_point = center_of_curvature_point + focus_offset * UP
-        arc_start = 0
-        arc_end = 1
+        arc_start = 0.05
+        arc_end = 1 - arc_start
         num_rays = 4
         self.add(Dot(light_focus_point, color=LIGHT_COLOR))
         self.add(
@@ -430,7 +430,7 @@ class SchlierenSetup(Scene):
 
         # -- Add camera focusing light rays
         camera_focus_point = center_of_curvature_point + focus_offset * DOWN
-        dist_from_focal_point = 0.95
+        dist_from_focal_point = 0.7
         self.add(
             make_light_rays_from_point(
                 camera_focus_point,
@@ -446,8 +446,8 @@ class SchlierenSetup(Scene):
 
         # -- Add blocker
         blocker = make_blocker(
-            0.25,
-            0.5,
+            0.2,
+            0.4,
             -45,
             BLOCKER_COLOR,
         )
@@ -461,5 +461,5 @@ class SchlierenSetup(Scene):
         self.add(camera.create_camera(CAMERA_COLOR, CAMERA_COLOR))
 
         # -- Remove grid and labels
-        self.remove(grid)
-        self.remove(labels)
+        # self.remove(grid)
+        # self.remove(labels)
