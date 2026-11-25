@@ -223,9 +223,9 @@ def make_mirror(
 
 
 def make_blocker(
-    height: int | float,
     width: int | float,
-    edge_angle_deg: int | float = 45,  # 90 deg for a flat edge, or lower for a sharper edge
+    height: int | float,
+    edge_angle_deg: int | float = 45,  # 0 deg for a flat edge, or higher for a sharper edge
     blocker_color: ManimColor = WHITE,
 ) -> Polygon:
     point_list = [
@@ -251,6 +251,7 @@ def make_light_rays(
 
 
 CAMERA_COLOR = ManimColor("#565656")
+BLOCKER_COLOR = ManimColor("#B7B7B7")
 
 
 # Scene
@@ -274,13 +275,13 @@ class SchlierenSetup(Scene):
         # self.play(*[Create(item) for item in make_mirror(1, 1)])
 
         # -- Draw camera
-        # camera = Camera(0.5, 1, 0.5, 0.25, UP*2)
-        # point = np.array([-2, -1, 0])
+        # camera = Camera(0.5, 1, 0.5, 0.25, ORIGIN)
+        # point = np.array([6, -1, 0])
         # camera.look_at_point(point)
         # self.add(Dot(point))
         # self.add(Line(camera.center_of_body, point))
         # self.add(camera.create_camera(CAMERA_COLOR, CAMERA_COLOR))
 
         # -- Draw blocker
-        blocker = make_blocker(2, 4, 45)
-        self.add(blocker)
+        # blocker = make_blocker(0.5, 2, 45, BLOCKER_COLOR)
+        # self.add(blocker)
