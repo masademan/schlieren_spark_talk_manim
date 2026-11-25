@@ -7,7 +7,8 @@ from schlieren_imaging_common import (
     make_mirror,
     make_blocker,
     make_light_rays_from_point,
-    LIGHT_COLOR,
+    LIGHT_COLOR_A,
+    LIGHT_COLOR_B,
     CAMERA_COLOR,
     BLOCKER_COLOR,
 )
@@ -102,7 +103,7 @@ class SchlierenSetup(Scene):
         arc_start = 0.05
         arc_end = 1 - arc_start
         num_rays = 4
-        self.add(Dot(light_focus_point, color=LIGHT_COLOR))
+        self.add(Dot(light_focus_point, color=LIGHT_COLOR_A))
         self.add(
             make_light_rays_from_point(
                 light_focus_point,
@@ -110,7 +111,7 @@ class SchlierenSetup(Scene):
                 arc_start,
                 arc_end,
                 num_rays,
-                LIGHT_COLOR,
+                LIGHT_COLOR_A,
             )
         )
 
@@ -124,7 +125,7 @@ class SchlierenSetup(Scene):
                 arc_start,
                 arc_end,
                 num_rays,
-                light_ray_color=ManimColor("#999900"),
+                light_ray_color=LIGHT_COLOR_B,
                 extension_amount=dist_from_focal_point,
                 extension_direction=LEFT,
             )

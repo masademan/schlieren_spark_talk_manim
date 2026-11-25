@@ -322,4 +322,5 @@ def make_light_rays_between_mirrors(
 
 CAMERA_COLOR = ManimColor("#565656")
 BLOCKER_COLOR = ManimColor("#B7B7B7")
-LIGHT_COLOR = ManimColor("#FFFF00")
+LIGHT_COLOR_A = ManimColor("#FFFF00")
+LIGHT_COLOR_B = ManimColor("#999900")
