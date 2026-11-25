@@ -1,5 +1,4 @@
 from manim import *
-import numpy as np
 from manim_interactive import *
 
 from schlieren_imaging_common import (
@@ -12,8 +11,6 @@ from schlieren_imaging_common import (
     CAMERA_COLOR,
     BLOCKER_COLOR,
 )
-
-# TODO: After making this one, finish the double mirror and 0 mirror setup (0 mirror uses lenses)
 
 # Scene
 class SchlierenSetup(Scene):

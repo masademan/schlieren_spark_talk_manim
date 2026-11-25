@@ -1,4 +1,3 @@
-import numpy as np
 from manim import *
 from math import ceil
 from manim.typing import Vector3D
