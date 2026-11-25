@@ -226,8 +226,16 @@ def make_blocker(
     height: int | float,
     width: int | float,
     edge_angle_deg: int | float = 45,  # 90 deg for a flat edge, or lower for a sharper edge
-):
-    pass
+    blocker_color: ManimColor = WHITE,
+) -> Polygon:
+    point_list = [
+        [-width / 2, -height / 2, 0],
+        [width / 2, -height / 2, 0],
+        [width / 2, height / 2, 0],
+        [-width / 2, height / 2 - width * np.tan(edge_angle_deg * DEGREES), 0],
+    ]
+
+    return Polygon(*point_list, color=blocker_color, fill_color=blocker_color, fill_opacity=1)
 
 
 def make_light_rays(
@@ -243,6 +251,7 @@ def make_light_rays(
 
 
 CAMERA_COLOR = ManimColor("#565656")
+
 
 # Scene
 class SchlierenSetup(Scene):
@@ -271,3 +280,7 @@ class SchlierenSetup(Scene):
         # self.add(Dot(point))
         # self.add(Line(camera.center_of_body, point))
         # self.add(camera.create_camera(CAMERA_COLOR, CAMERA_COLOR))
+
+        # -- Draw blocker
+        blocker = make_blocker(2, 4, 45)
+        self.add(blocker)
