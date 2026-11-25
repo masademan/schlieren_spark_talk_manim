@@ -97,7 +97,7 @@ def make_grid(
     do_grid: bool = False,
     grid_opacity: float = 0.75,
     grid_line_width: int | float = 2,
-) -> tuple[VGroup[Line, Text]]:
+) -> tuple[VGroup[Line], VGroup[Text]]:
     # Grid lines
     grid_lines = []
 
@@ -201,7 +201,7 @@ def make_mirror(
     mirror_focal_len: int | float,
     mirror_center: Vector3D = ORIGIN,
     facing_dir: Literal[-1, 1] = 1,
-) -> tuple[Arc, Dot, Dot]:
+) -> tuple[Arc, Dot]:
     """
     if facing_dir is 1, the mirror will be facing the right side, otherwise, it'll be facing the left side
     """
@@ -238,21 +238,56 @@ def make_blocker(
     return Polygon(*point_list, color=blocker_color, fill_color=blocker_color, fill_opacity=1)
 
 
-def make_light_rays(
+def make_light_rays_from_point(
     light_origin: Vector3D,
-    top_of_mirror: Vector3D,
-    bottom_of_mirror: Vector3D,
-    num_rays: int,  # Min is 2, throw error if it's less than 2
-) -> tuple[
-    VGroup[Line], VGroup[Line]
-]:  # 2 VGroups, 1 for the light going to the mirror, and the other one for the reflection
-    # Maybe include the angle ranges + resolution of light rays
-    pass
+    mirror: Arc,
+    arc_start_alpha: float = 0,
+    arc_end_alpha: float = 1,
+    num_rays: int = 2,  # Min is 2, throw error if it's less than 2
+    light_ray_color: ManimColor = WHITE,
+    reverse: bool = False,
+) -> VGroup[Line]:
+    if num_rays < 2:
+        raise ValueError(f"num_rays have to be greater than or equal to 2, not {num_rays}")
+
+    light_rays = VGroup()
+
+    for alpha in np.linspace(arc_start_alpha, arc_end_alpha, num_rays):
+        light_rays.add(Line(light_origin, mirror.point_from_proportion(alpha), color=light_ray_color))
+
+    if reverse:
+        light_rays = VGroup(*light_rays[::-1])
+
+    return light_rays
+
+def make_light_rays_between_mirrors(
+    mirror_a: Arc,
+    mirror_b: Arc,
+    arc_start_alpha_a: float = 0,
+    arc_end_alpha_a: float = 1,
+    arc_start_alpha_b: float = 0,
+    arc_end_alpha_b: float = 1,
+    num_rays: int = 2,  # Min is 2, throw error if it's less than 2
+    light_ray_color: ManimColor = WHITE,
+    reverse: bool = False,
+) -> VGroup[Line]:
+    if num_rays < 2:
+        raise ValueError(f"num_rays have to be greater than or equal to 2, not {num_rays}")
+
+    light_rays = VGroup()
+
+    for alpha_a, alpha_b in zip(np.linspace(arc_start_alpha_a, arc_end_alpha_a, num_rays), np.linspace(arc_start_alpha_b, arc_end_alpha_b, num_rays)):
+        light_rays.add(Line(mirror_a.point_from_proportion(alpha_a), mirror_b.point_from_proportion(alpha_b), color=light_ray_color))
+
+    if reverse:
+        light_rays = VGroup(*light_rays[::-1])
+
+    return light_rays
 
 
 CAMERA_COLOR = ManimColor("#565656")
 BLOCKER_COLOR = ManimColor("#B7B7B7")
-
+LIGHT_COLOR = ManimColor("#FFFF00")
 
 # Scene
 class SchlierenSetup(Scene):
@@ -272,7 +307,14 @@ class SchlierenSetup(Scene):
         self.play(*[Create(item) for item in make_grid(max_x, max_y, 0.5, font_size=16, flip_y_labels=True, do_grid=True)])
 
         # -- Draw mirror
-        # self.play(*[Create(item) for item in make_mirror(1, 1)])
+        # mirror, center_of_curvature = make_mirror(1, 1)
+        # self.play(*[Create(item) for item in (mirror, center_of_curvature)])
+
+        # -- Draw mirror
+        # mirror_a, center_of_curvature = make_mirror(1, 1)
+        # self.play(Create(mirror_a))
+        # mirror_b, center_of_curvature = make_mirror(1, 1, RIGHT * 3, facing_dir=-1)
+        # self.play(Create(mirror_b))
 
         # -- Draw camera
         # camera = Camera(0.5, 1, 0.5, 0.25, ORIGIN)
@@ -285,3 +327,27 @@ class SchlierenSetup(Scene):
         # -- Draw blocker
         # blocker = make_blocker(0.5, 2, 45, BLOCKER_COLOR)
         # self.add(blocker)
+
+        # -- Draw light rays
+        # light_rays = make_light_rays_from_point(
+        #     [5,0,0],
+        #     mirror,
+        #     0.1,
+        #     0.9,
+        #     6,
+        #     LIGHT_COLOR,
+        #     True,
+        # )
+        # self.play(Create(light_rays))
+
+        # -- Draw parallel rays
+        # light_rays = make_light_rays_between_mirrors(
+        #     mirror_a,
+        #     mirror_b,
+        #     0, 1,
+        #     1, 0,
+        #     3,
+        #     LIGHT_COLOR,
+        #     # True
+        # )
+        # self.play(Create(light_rays))
