@@ -34,19 +34,26 @@ class Camera:
     def set_angle_deg(self, deg: int | float) -> None:
         self.angle_deg = deg
 
-    def deg_change_to_look_at_point(self, point: Vector3D) -> int | float:
+    def deg_to_look_at_point(self, point: Vector3D) -> int | float:
         viewing_vector = point - self.center_of_body
 
         return np.atan2(viewing_vector[1], viewing_vector[0]) / DEGREES
 
     def look_at_point(self, point: Vector3D) -> None:
-        self.angle_deg = self.deg_change_to_look_at_point(point)
+        self.angle_deg = self.deg_to_look_at_point(point)
 
     def move_by(self, vector: Vector3D) -> None:
         self.center_of_body += vector
 
     def move_to(self, point: Vector3D) -> None:
         self.center_of_body = point
+
+    def align_with_point_to_lens(self, point: Vector3D) -> None:
+        dist_from_center = self.body_width / 2 + self.lens_length
+
+        self.center_of_body = point + dist_from_center * (
+            np.sin(self.angle_deg * DEGREES) * DOWN + np.cos(self.angle_deg * DEGREES) * LEFT
+        )
 
     def create_camera(
         self, camera_color: ManimColor, lens_color: ManimColor, outline_color: ManimColor = WHITE
@@ -235,7 +242,7 @@ def make_blocker(
         [-width / 2, height / 2 - width * np.tan(edge_angle_deg * DEGREES), 0],
     ]
 
-    return Polygon(*point_list, color=blocker_color, fill_color=blocker_color, fill_opacity=1)
+    return Polygon(*point_list, color=blocker_color, fill_color=blocker_color, fill_opacity=1, stroke_color=WHITE)
 
 
 def make_light_rays_from_point(
@@ -246,6 +253,8 @@ def make_light_rays_from_point(
     num_rays: int = 2,  # Min is 2, throw error if it's less than 2
     light_ray_color: ManimColor = WHITE,
     reverse: bool = False,
+    extension_amount: int | float = 0,
+    extension_direction: Vector3D = LEFT,
 ) -> VGroup[Line]:
     if num_rays < 2:
         raise ValueError(f"num_rays have to be greater than or equal to 2, not {num_rays}")
@@ -255,10 +264,35 @@ def make_light_rays_from_point(
     for alpha in np.linspace(arc_start_alpha, arc_end_alpha, num_rays):
         light_rays.add(Line(light_origin, mirror.point_from_proportion(alpha), color=light_ray_color))
 
+    if extension_amount != 0:
+        extended_light_rays = VGroup()
+
+        extension_angle = np.atan2(extension_direction[1], extension_direction[0])  # Radians
+
+        for light_ray in light_rays:
+            light_ray_vector = light_ray.get_start() - light_ray.get_end()
+            og_len = np.linalg.norm(light_ray_vector)
+            light_ray_vector_unit = light_ray_vector / og_len
+
+            light_ray_angle = np.atan2(light_ray_vector[1], light_ray_vector[0])  # Radians
+
+            light_ray_extension_amount = extension_amount / np.cos(light_ray_angle - extension_angle)
+
+            extended_light_rays.add(
+                Line(
+                    light_ray.get_end(),
+                    light_ray.get_end() + light_ray_vector_unit * (og_len + light_ray_extension_amount),
+                    color=light_ray_color,
+                )
+            )
+
+            light_rays = extended_light_rays
+
     if reverse:
         light_rays = VGroup(*light_rays[::-1])
 
     return light_rays
+
 
 def make_light_rays_between_mirrors(
     mirror_a: Arc,
@@ -276,8 +310,12 @@ def make_light_rays_between_mirrors(
 
     light_rays = VGroup()
 
-    for alpha_a, alpha_b in zip(np.linspace(arc_start_alpha_a, arc_end_alpha_a, num_rays), np.linspace(arc_start_alpha_b, arc_end_alpha_b, num_rays)):
-        light_rays.add(Line(mirror_a.point_from_proportion(alpha_a), mirror_b.point_from_proportion(alpha_b), color=light_ray_color))
+    for alpha_a, alpha_b in zip(
+        np.linspace(arc_start_alpha_a, arc_end_alpha_a, num_rays), np.linspace(arc_start_alpha_b, arc_end_alpha_b, num_rays)
+    ):
+        light_rays.add(
+            Line(mirror_a.point_from_proportion(alpha_a), mirror_b.point_from_proportion(alpha_b), color=light_ray_color)
+        )
 
     if reverse:
         light_rays = VGroup(*light_rays[::-1])
@@ -288,6 +326,7 @@ def make_light_rays_between_mirrors(
 CAMERA_COLOR = ManimColor("#565656")
 BLOCKER_COLOR = ManimColor("#B7B7B7")
 LIGHT_COLOR = ManimColor("#FFFF00")
+
 
 # Scene
 class SchlierenSetup(Scene):
@@ -303,6 +342,7 @@ class SchlierenSetup(Scene):
 
         self.embed()
 
+        """
         # -- Draw grid
         self.play(*[Create(item) for item in make_grid(max_x, max_y, 0.5, font_size=16, flip_y_labels=True, do_grid=True)])
 
@@ -325,7 +365,8 @@ class SchlierenSetup(Scene):
         # self.add(camera.create_camera(CAMERA_COLOR, CAMERA_COLOR))
 
         # -- Draw blocker
-        # blocker = make_blocker(0.5, 2, 45, BLOCKER_COLOR)
+        # blocker = make_blocker(0.5, 2, -45, BLOCKER_COLOR)
+        # blocker.align_to(ORIGIN, UL)
         # self.add(blocker)
 
         # -- Draw light rays
@@ -351,3 +392,74 @@ class SchlierenSetup(Scene):
         #     # True
         # )
         # self.play(Create(light_rays))
+        """
+
+        # -- Add grid
+        grid, labels = make_grid(max_x, max_y, 0.5, font_size=16, flip_y_labels=True, do_grid=True)
+        self.add(grid)
+        self.add(labels)
+
+        # -- Add mirror
+        mirror, center_of_curvature = make_mirror(
+            2,
+            5.5,
+            [6.5, 0, 0],
+            -1,
+        )
+        self.add(mirror)
+        # self.add(center_of_curvature)
+        center_of_curvature_point = center_of_curvature.get_center()
+
+        # -- Add outgoing light rays
+        focus_offset = 0.25
+        light_focus_point = center_of_curvature_point + focus_offset * UP
+        arc_start = 0
+        arc_end = 1
+        num_rays = 4
+        self.add(Dot(light_focus_point, color=LIGHT_COLOR))
+        self.add(
+            make_light_rays_from_point(
+                light_focus_point,
+                mirror,
+                arc_start,
+                arc_end,
+                num_rays,
+                LIGHT_COLOR,
+            )
+        )
+
+        # -- Add camera focusing light rays
+        camera_focus_point = center_of_curvature_point + focus_offset * DOWN
+        dist_from_focal_point = 0.95
+        self.add(
+            make_light_rays_from_point(
+                camera_focus_point,
+                mirror,
+                arc_start,
+                arc_end,
+                num_rays,
+                light_ray_color=ManimColor("#999900"),
+                extension_amount=dist_from_focal_point,
+                extension_direction=LEFT,
+            )
+        )
+
+        # -- Add blocker
+        blocker = make_blocker(
+            0.25,
+            0.5,
+            -45,
+            BLOCKER_COLOR,
+        )
+        blocker.align_to(camera_focus_point, UL)
+        blocker.shift(0.05 * DOWN)
+        self.add(blocker)
+
+        # -- Add camera
+        camera = Camera(0.5, 1, 0.5, 0.25, angle_deg=0)
+        camera.align_with_point_to_lens(camera_focus_point + dist_from_focal_point * LEFT)
+        self.add(camera.create_camera(CAMERA_COLOR, CAMERA_COLOR))
+
+        # -- Remove grid and labels
+        self.remove(grid)
+        self.remove(labels)
