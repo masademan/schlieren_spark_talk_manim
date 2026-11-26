@@ -10,6 +10,7 @@ from schlieren_imaging_common import (
     make_light_rays_between_mirrors,
     LIGHT_COLOR_A,
     LIGHT_COLOR_B,
+    LENS_COLOR,
     CAMERA_COLOR,
     BLOCKER_COLOR,
 )
@@ -30,12 +31,12 @@ class SchlierenSetup(Scene):
 
         # self.embed()
 
-        # """
+        """
         # -- Draw grid
         self.play(*[Create(item) for item in make_grid(max_x, max_y, 0.5, font_size=16, flip_y_labels=True, do_grid=True)])
 
         # -- Draw lens
-        lens = make_lens(3, 4, ORIGIN)
+        # self.play(*[Create(item) for item in make_lens(3, 4, ORIGIN, LENS_COLOR)])
 
         # -- Draw mirror
         # mirror, center_of_curvature = make_mirror(1, 1)
@@ -83,12 +84,12 @@ class SchlierenSetup(Scene):
         #     # True
         # )
         # self.play(Create(light_rays))
-        # """
+        """
 
         # -- Add grid
-        # grid, labels = make_grid(max_x, max_y, 0.5, font_size=16, flip_y_labels=True, do_grid=True)
-        # self.add(grid)
-        # self.add(labels)
+        grid, labels = make_grid(max_x, max_y, 0.5, font_size=16, flip_y_labels=True, do_grid=True)
+        self.add(grid)
+        self.add(labels)
 
         # # -- Add mirror
         # mirror, center_of_curvature = make_mirror(

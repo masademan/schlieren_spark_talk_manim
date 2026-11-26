@@ -8,7 +8,7 @@ CAMERA_COLOR = ManimColor("#565656")
 BLOCKER_COLOR = ManimColor("#B7B7B7")
 LIGHT_COLOR_A = ManimColor("#FFFF00")
 LIGHT_COLOR_B = ManimColor("#999900")
-LENS_COLOR = ManimColor("#FFFFFF")  # TODO: find a better color, kinda light bluish
+LENS_COLOR = ManimColor("#A1C5FF")
 
 
 # Classes
@@ -222,7 +222,7 @@ def make_mirror(
 
     angle = np.arcsin(mirror_radius / (mirror_focal_len * 2))
 
-    return [
+    return (
         Arc(
             radius=mirror_focal_len * 2,
             start_angle=-angle if facing_dir == -1 else PI - angle,
@@ -230,7 +230,7 @@ def make_mirror(
             arc_center=mirror_center + facing_dir * mirror_focal_len * 2 * RIGHT,
         ),
         Dot(mirror_center + facing_dir * mirror_focal_len * 2 * RIGHT),
-    ]
+    )
 
 
 def make_lens(
@@ -238,8 +238,24 @@ def make_lens(
     lens_focal_len: int | float,
     lens_center: Vector3D = ORIGIN,
     lens_color: ManimColor = LENS_COLOR,
-) -> tuple[tuple[Arc, Dot], tuple[Arc, Dot]]:
-    pass
+    lens_opacity: float = 1,
+) -> tuple[VMobject, Dot, Dot]:
+    lens_arc_angle = np.atan2(lens_radius, lens_focal_len)
+    lens_top = lens_center + lens_radius * UP
+    lens_bottom = lens_center + lens_radius * DOWN
+
+    lens = ArcPolygon(
+        lens_top,
+        lens_bottom,
+        arc_config=[
+            {"angle": lens_arc_angle * 2, "color": WHITE, "stroke_width": 4},
+            {"angle": lens_arc_angle * 2, "color": WHITE, "stroke_width": 4},
+        ],
+        fill_color=lens_color,
+        fill_opacity=lens_opacity,
+    )
+
+    return lens, Dot(lens_center + lens_focal_len * LEFT), Dot(lens_center + lens_focal_len * RIGHT)
 
 
 def make_blocker(
