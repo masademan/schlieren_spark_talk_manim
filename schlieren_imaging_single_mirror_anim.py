@@ -17,6 +17,14 @@ from schlieren_imaging_common import (
 )
 
 
+# Helpers
+def set_group_z_index(group: VGroup, z_index: int):
+    group.z_index = z_index
+    for submob in group.family_members_with_points():
+        submob.z_index = z_index
+    return group
+
+
 # Scene
 class SchlierenSetup(Scene):
     def construct(self):
@@ -29,7 +37,7 @@ class SchlierenSetup(Scene):
 
         # print(max_x, max_y)
 
-        self.embed()
+        # self.embed()
 
         # -- Draw grid
         grid, labels = make_grid(max_x, max_y, 0.5, font_size=16, flip_y_labels=True, do_grid=True)
@@ -46,39 +54,17 @@ class SchlierenSetup(Scene):
         self.add(mirror)
         center_of_curvature_point = center_of_curvature.get_center()
 
-        # -- Add outgoing light rays
-        focus_offset = 0.1
+        # -- Add light source
+        focus_offset = 0.255
         light_focus_point = center_of_curvature_point + focus_offset * UP
         arc_start = 0.05
         arc_end = 1 - arc_start
         num_rays = 4
         self.add(Dot(light_focus_point, color=LIGHT_COLOR_A))
-        self.add(
-            make_light_rays_from_point(
-                light_focus_point,
-                mirror,
-                arc_start,
-                arc_end,
-                num_rays,
-                LIGHT_COLOR_A,
-            )
-        )
 
-        # -- Add camera focusing light rays
+        # -- Setup camera focusing light rays
         camera_focus_point = center_of_curvature_point + focus_offset * DOWN
-        dist_from_focal_point = 0.7
-        self.add(
-            make_light_rays_from_point(
-                camera_focus_point,
-                mirror,
-                arc_start,
-                arc_end,
-                num_rays,
-                light_ray_color=LIGHT_COLOR_B,
-                extension_amount=dist_from_focal_point,
-                extension_direction=LEFT,
-            )
-        )
+        dist_from_focal_point = 0.65
 
         # -- Add blocker
         blocker = make_blocker(
@@ -94,4 +80,42 @@ class SchlierenSetup(Scene):
         # -- Add camera
         camera = Camera(0.5, 1, 0.5, 0.25, angle_deg=0)
         camera.align_with_point_to_lens(camera_focus_point + dist_from_focal_point * LEFT)
-        self.add(camera.create_camera(CAMERA_COLOR, CAMERA_COLOR))
+        camera_vgroup = camera.create_camera(CAMERA_COLOR, CAMERA_COLOR)
+        self.add(camera_vgroup)
+
+        # -- Draw light source rays
+        self.play(
+            Create(
+                make_light_rays_from_point(
+                    light_focus_point,
+                    mirror,
+                    arc_start,
+                    arc_end,
+                    num_rays,
+                    LIGHT_COLOR_A,
+                )
+            )
+        )
+
+        # -- Draw reflected light rays
+        reflected_light_rays = make_light_rays_from_point(
+            camera_focus_point,
+            mirror,
+            arc_start,
+            arc_end,
+            num_rays,
+            light_ray_color=LIGHT_COLOR_B,
+            reverse_line_ends=True,
+            reverse_line_order=True,
+            extension_amount=dist_from_focal_point,
+            extension_direction=LEFT,
+        )
+        # camera_vgroup.set_z_index(2)
+        # reflected_light_rays.set_z_index(1)
+        set_group_z_index(camera_vgroup, 2)
+        set_group_z_index(reflected_light_rays, 1)
+        self.play(Create(reflected_light_rays))
+
+        # -- Remove grid
+        self.remove(grid)
+        self.remove(labels)

@@ -283,6 +283,52 @@ def make_blocker(
     return Polygon(*point_list, color=blocker_color, fill_color=blocker_color, fill_opacity=1, stroke_color=WHITE)
 
 
+def extend_line(
+    og_line: Line,
+    extension_amount: int | float,
+    extend_from_start: bool = True,
+    reverse_ends: bool = False,
+    line_color: ManimColor = WHITE,
+) -> Line:
+    if extend_from_start:
+        side_a = og_line.get_start()
+        side_b = og_line.get_end()
+    else:
+        side_a = og_line.get_end()
+        side_b = og_line.get_start()
+
+    light_ray_vector = side_a - side_b
+    og_len = np.linalg.norm(light_ray_vector)
+    light_ray_vector_unit = light_ray_vector / og_len
+
+    if reverse_ends:
+        return Line(
+            side_b,
+            side_b + light_ray_vector_unit * (og_len + extension_amount),
+            color=line_color,
+        )
+
+    else:
+        return Line(
+            side_b + light_ray_vector_unit * (og_len + extension_amount),
+            side_b,
+            color=line_color,
+        )
+
+
+def angle_of_line_rad(line: Line, reverse_end: bool = False) -> float:
+    if reverse_end:
+        line_vector = line.get_end() - line.get_start()
+    else:
+        line_vector = line.get_start() - line.get_end()
+
+    return np.atan2(line_vector[1], line_vector[0])  # Radians
+
+
+def angle_of_line_deg(line: Line, reverse_end: bool = False) -> float:
+    return angle_of_line_rad(line, reverse_end) / DEGREES
+
+
 def make_light_rays_from_point(
     light_origin: Vector3D,
     curve: Arc | Line,
@@ -290,7 +336,8 @@ def make_light_rays_from_point(
     end_alpha: float = 1,
     num_rays: int = 2,  # Min is 2, throw error if it's less than 2
     light_ray_color: ManimColor = WHITE,
-    reverse: bool = False,
+    reverse_line_order: bool = False,
+    reverse_line_ends: bool = False,
     extension_amount: int | float = 0,
     extension_direction: Vector3D = LEFT,
 ) -> VGroup[Line]:
@@ -300,7 +347,10 @@ def make_light_rays_from_point(
     light_rays = VGroup()
 
     for alpha in np.linspace(start_alpha, end_alpha, num_rays):
-        light_rays.add(Line(light_origin, curve.point_from_proportion(alpha), color=light_ray_color))
+        if reverse_line_ends and extension_amount == 0:
+            light_rays.add(Line(curve.point_from_proportion(alpha), light_origin, color=light_ray_color))
+        else:
+            light_rays.add(Line(light_origin, curve.point_from_proportion(alpha), color=light_ray_color))
 
     if extension_amount != 0:
         extended_light_rays = VGroup()
@@ -308,25 +358,22 @@ def make_light_rays_from_point(
         extension_angle = np.atan2(extension_direction[1], extension_direction[0])  # Radians
 
         for light_ray in light_rays:
-            light_ray_vector = light_ray.get_start() - light_ray.get_end()
-            og_len = np.linalg.norm(light_ray_vector)
-            light_ray_vector_unit = light_ray_vector / og_len
-
-            light_ray_angle = np.atan2(light_ray_vector[1], light_ray_vector[0])  # Radians
+            light_ray_angle = angle_of_line_rad(light_ray)  # Radians
 
             light_ray_extension_amount = extension_amount / np.cos(light_ray_angle - extension_angle)
 
             extended_light_rays.add(
-                Line(
-                    light_ray.get_end(),
-                    light_ray.get_end() + light_ray_vector_unit * (og_len + light_ray_extension_amount),
-                    color=light_ray_color,
+                extend_line(
+                    light_ray,
+                    light_ray_extension_amount,
+                    reverse_ends=reverse_line_ends,
+                    line_color=light_ray_color,
                 )
             )
 
-            light_rays = extended_light_rays
+        light_rays = extended_light_rays
 
-    if reverse:
+    if reverse_line_order:
         light_rays = VGroup(*light_rays[::-1])
 
     return light_rays
