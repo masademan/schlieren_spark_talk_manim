@@ -3,9 +3,11 @@ from manim_interactive import *
 
 from schlieren_imaging_common import (
     Camera,
+    make_grid,
     make_mirror,
     make_blocker,
     make_light_rays_from_point,
+    make_light_rays_between_mirrors,
     LIGHT_COLOR_A,
     LIGHT_COLOR_B,
     CAMERA_COLOR,
