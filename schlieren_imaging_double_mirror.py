@@ -7,11 +7,13 @@ from schlieren_imaging_common import (
     make_mirror,
     make_blocker,
     make_light_rays_from_point,
+    make_light_rays_between_mirrors,
     LIGHT_COLOR_A,
     LIGHT_COLOR_B,
     CAMERA_COLOR,
     BLOCKER_COLOR,
 )
+
 
 # Scene
 class SchlierenSetup(Scene):
@@ -25,109 +27,80 @@ class SchlierenSetup(Scene):
 
         # print(max_x, max_y)
 
-        self.embed()
-
-        """
-        # -- Draw grid
-        self.play(*[Create(item) for item in make_grid(max_x, max_y, 0.5, font_size=16, flip_y_labels=True, do_grid=True)])
-
-        # -- Draw mirror
-        # mirror, center_of_curvature = make_mirror(1, 1)
-        # self.play(*[Create(item) for item in (mirror, center_of_curvature)])
-
-        # -- Draw mirror
-        # mirror_a, center_of_curvature = make_mirror(1, 1)
-        # self.play(Create(mirror_a))
-        # mirror_b, center_of_curvature = make_mirror(1, 1, RIGHT * 3, facing_dir=-1)
-        # self.play(Create(mirror_b))
-
-        # -- Draw camera
-        # camera = Camera(0.5, 1, 0.5, 0.25, ORIGIN)
-        # point = np.array([6, -1, 0])
-        # camera.look_at_point(point)
-        # self.add(Dot(point))
-        # self.add(Line(camera.center_of_body, point))
-        # self.add(camera.create_camera(CAMERA_COLOR, CAMERA_COLOR))
-
-        # -- Draw blocker
-        # blocker = make_blocker(0.5, 2, -45, BLOCKER_COLOR)
-        # blocker.align_to(ORIGIN, UL)
-        # self.add(blocker)
-
-        # -- Draw light rays
-        # light_rays = make_light_rays_from_point(
-        #     [5,0,0],
-        #     mirror,
-        #     0.1,
-        #     0.9,
-        #     6,
-        #     LIGHT_COLOR,
-        #     True,
-        # )
-        # self.play(Create(light_rays))
-
-        # -- Draw parallel rays
-        # light_rays = make_light_rays_between_mirrors(
-        #     mirror_a,
-        #     mirror_b,
-        #     0, 1,
-        #     1, 0,
-        #     3,
-        #     LIGHT_COLOR,
-        #     # True
-        # )
-        # self.play(Create(light_rays))
-        """
+        # self.embed()
 
         # -- Add grid
-        grid, labels = make_grid(max_x, max_y, 0.5, font_size=16, flip_y_labels=True, do_grid=True)
-        self.add(grid)
-        self.add(labels)
+        # grid, labels = make_grid(max_x, max_y, 0.5, font_size=16, flip_y_labels=True, do_grid=True)
+        # self.add(grid)
+        # self.add(labels)
 
-        # -- Add mirror
-        mirror, center_of_curvature = make_mirror(
-            3,
-            5.5,
-            [6.5, 0, 0],
+        # -- Add mirrors
+        mirror_center_a = np.array([6.5, 0, 0])
+        mirror_center_b = np.array([-6.5, 0, 0])
+        mirror_radius = 1.5
+        mirror_focal_len = 3.5
+
+        mirror_a, center_of_curvature_a = make_mirror(
+            mirror_radius,
+            mirror_focal_len,
+            mirror_center_a,
             -1,
         )
-        self.add(mirror)
-        # self.add(center_of_curvature)
-        center_of_curvature_point = center_of_curvature.get_center()
+        self.add(mirror_a)
+        # self.add(center_of_curvature_a)
 
-        # -- Add outgoing light rays
-        focus_offset = 0.1
-        light_focus_point = center_of_curvature_point + focus_offset * UP
+        mirror_b, center_of_curvature_b = make_mirror(
+            mirror_radius,
+            mirror_focal_len,
+            mirror_center_b,
+            1,
+        )
+        self.add(mirror_b)
+        # self.add(center_of_curvature_b)
+        # center_of_curvature_point = center_of_curvature.get_center()
+
+        # -- Add parallel light rays
         arc_start = 0.05
         arc_end = 1 - arc_start
         num_rays = 4
-        self.add(Dot(light_focus_point, color=LIGHT_COLOR_A))
+        parallel_light_rays = make_light_rays_between_mirrors(
+            mirror_a, mirror_b, arc_start, arc_end, arc_end, arc_start, num_rays, LIGHT_COLOR_B
+        )
+        self.add(parallel_light_rays)
+
+        # -- Add light source and rays
+        light_source_point = np.array([-2.5, -2.5, 0])
+
+        self.add(Dot(light_source_point, color=LIGHT_COLOR_A))
         self.add(
             make_light_rays_from_point(
-                light_focus_point,
-                mirror,
+                light_source_point,
+                mirror_b,
                 arc_start,
                 arc_end,
                 num_rays,
-                LIGHT_COLOR_A,
+                light_ray_color=LIGHT_COLOR_A,
             )
         )
 
-        # -- Add camera focusing light rays
-        camera_focus_point = center_of_curvature_point + focus_offset * DOWN
+        # -- Add light focusing at camera
+        light_focus_point = mirror_center_a + mirror_center_b - light_source_point
+        light_vector = light_focus_point - mirror_center_a
+        light_vector_unit = light_vector / np.linalg.norm(light_vector)
+        light_vector_angle = np.atan2(light_vector_unit[1], light_vector_unit[0])
+
         dist_from_focal_point = 0.7
-        self.add(
-            make_light_rays_from_point(
-                camera_focus_point,
-                mirror,
-                arc_start,
-                arc_end,
-                num_rays,
-                light_ray_color=LIGHT_COLOR_B,
-                extension_amount=dist_from_focal_point,
-                extension_direction=LEFT,
-            )
-        )
+
+        self.add(make_light_rays_from_point(
+            light_focus_point,
+            mirror_a,
+            arc_start,
+            arc_end,
+            num_rays,
+            light_ray_color=LIGHT_COLOR_A,
+            extension_amount=dist_from_focal_point,
+            extension_direction=light_vector
+        ))
 
         # -- Add blocker
         blocker = make_blocker(
@@ -136,13 +109,14 @@ class SchlierenSetup(Scene):
             -45,
             BLOCKER_COLOR,
         )
-        blocker.align_to(camera_focus_point, UL)
+        blocker.align_to(light_focus_point, UL)
         blocker.shift(0.05 * DOWN)
+        blocker.rotate(light_vector_angle - PI, about_point=light_focus_point)
         self.add(blocker)
 
         # -- Add camera
-        camera = Camera(0.5, 1, 0.5, 0.25, angle_deg=0)
-        camera.align_with_point_to_lens(camera_focus_point + dist_from_focal_point * LEFT)
+        camera = Camera(0.5, 1, 0.5, 0.25, angle_deg=(light_vector_angle - PI) / DEGREES)
+        camera.align_with_point_to_lens(light_focus_point + dist_from_focal_point * light_vector_unit)
         self.add(camera.create_camera(CAMERA_COLOR, CAMERA_COLOR))
 
         # -- Remove grid and labels
