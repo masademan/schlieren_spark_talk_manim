@@ -14,6 +14,8 @@ from schlieren_imaging_common import (
     BLOCKER_COLOR,
 )
 
+# lens use the from_point for the light going in/out of the lens, and the between mirrors for when going through the lens
+
 # Scene
 class SchlierenSetup(Scene):
     def construct(self):
