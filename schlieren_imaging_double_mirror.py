@@ -120,5 +120,5 @@ class SchlierenSetup(Scene):
         self.add(camera.create_camera(CAMERA_COLOR, CAMERA_COLOR))
 
         # -- Remove grid and labels
-        self.remove(grid)
-        self.remove(labels)
+        # self.remove(grid)
+        # self.remove(labels)
