@@ -3,7 +3,15 @@ from math import ceil
 from manim.typing import Vector3D
 from annotated_types import Literal
 
+# Colors
+CAMERA_COLOR = ManimColor("#565656")
+BLOCKER_COLOR = ManimColor("#B7B7B7")
+LIGHT_COLOR_A = ManimColor("#FFFF00")
+LIGHT_COLOR_B = ManimColor("#999900")
+LENS_COLOR = ManimColor("#FFFFFF")  # TODO: find a better color, kinda light bluish
 
+
+# Classes
 class Camera:
     def __init__(
         self,
@@ -225,6 +233,15 @@ def make_mirror(
     ]
 
 
+def make_lens(
+    lens_radius: int | float,
+    lens_focal_len: int | float,
+    lens_center: Vector3D = ORIGIN,
+    lens_color: ManimColor = LENS_COLOR,
+) -> tuple[tuple[Arc, Dot], tuple[Arc, Dot]]:
+    pass
+
+
 def make_blocker(
     width: int | float,
     height: int | float,
@@ -317,9 +334,3 @@ def make_light_rays_between_mirrors(
         light_rays = VGroup(*light_rays[::-1])
 
     return light_rays
-
-
-CAMERA_COLOR = ManimColor("#565656")
-BLOCKER_COLOR = ManimColor("#B7B7B7")
-LIGHT_COLOR_A = ManimColor("#FFFF00")
-LIGHT_COLOR_B = ManimColor("#999900")
