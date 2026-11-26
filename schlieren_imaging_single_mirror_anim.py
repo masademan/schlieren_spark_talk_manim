@@ -38,7 +38,7 @@ class SchlierenSetup(Scene):
 
         # print(max_x, max_y)
 
-        # self.embed()
+        self.embed()
 
         # -- Draw grid
         grid, labels = make_grid(max_x, max_y, 0.5, font_size=16, flip_y_labels=True, do_grid=True)
@@ -118,6 +118,8 @@ class SchlierenSetup(Scene):
         self.play(Create(reflected_light_rays))
 
         # -- Add air pocket
+        air_pocket_data = make_air_pocket([5, 0, 0], 0.5, 2, 130, 60, LENS_COLOR, 0.5)
+        self.add(air_pocket_data["air_pocket"])
 
         # -- Remove grid
         self.remove(grid)

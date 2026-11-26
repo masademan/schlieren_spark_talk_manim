@@ -290,7 +290,7 @@ def set_line_length(
     reverse_ends: bool = False,
     line_color: ManimColor | None = WHITE,
 ) -> Line:
-    if line_color == None:
+    if line_color is None:
         line_color = og_line.color
 
     if extend_from_start:
@@ -326,7 +326,7 @@ def extend_line(
     reverse_ends: bool = False,
     line_color: ManimColor | None = WHITE,
 ) -> Line:
-    if line_color == None:
+    if line_color is None:
         line_color = og_line.color
 
     if extend_from_start:
@@ -467,19 +467,19 @@ def make_air_pocket(
         p3,
         p4,
         arc_config=[
-            {"angle": top_bottom_curve, "color": WHITE, "stroke_width": 4},
-            {"angle": side_curve, "color": WHITE, "stroke_width": 4},
-            {"angle": top_bottom_curve, "color": WHITE, "stroke_width": 4},
-            {"angle": side_curve, "color": WHITE, "stroke_width": 4},
+            {"angle": -top_bottom_curve * DEGREES, "color": WHITE, "stroke_width": 4},
+            {"angle": -side_curve * DEGREES, "color": WHITE, "stroke_width": 4},
+            {"angle": -top_bottom_curve * DEGREES, "color": WHITE, "stroke_width": 4},
+            {"angle": -side_curve * DEGREES, "color": WHITE, "stroke_width": 4},
         ],
         fill_color=pocket_color,
         fill_opacity=pocket_opacity,
     )
 
-    top_curve = Line(p1, p2, path_arc=top_bottom_curve)
-    right_curve = Line(p2, p3, path_arc=side_curve)
-    bottom_curve = Line(p3, p4, path_arc=top_bottom_curve)
-    left_curve = Line(p4, p1, path_arc=side_curve)
+    top_curve = Line(p1, p2, path_arc=-top_bottom_curve)
+    right_curve = Line(p2, p3, path_arc=-side_curve)
+    bottom_curve = Line(p3, p4, path_arc=-top_bottom_curve)
+    left_curve = Line(p4, p1, path_arc=-side_curve)
 
     return {
         "air_pocket": air_pocket,
