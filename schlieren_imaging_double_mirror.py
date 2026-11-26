@@ -3,7 +3,6 @@ from manim_interactive import *
 
 from schlieren_imaging_common import (
     Camera,
-    make_grid,
     make_mirror,
     make_blocker,
     make_light_rays_from_point,
@@ -18,46 +17,28 @@ from schlieren_imaging_common import (
 # Scene
 class SchlierenSetup(Scene):
     def construct(self):
-        # Height and width definitions
-        width = config.frame_width
-        height = config.frame_height
-
-        max_x = width / 2
-        max_y = height / 2
-
-        # print(max_x, max_y)
-
-        # self.embed()
-
-        # -- Add grid
-        # grid, labels = make_grid(max_x, max_y, 0.5, font_size=16, flip_y_labels=True, do_grid=True)
-        # self.add(grid)
-        # self.add(labels)
-
         # -- Add mirrors
-        mirror_center_a = np.array([6.5, 0, 0])
-        mirror_center_b = np.array([-6.5, 0, 0])
-        mirror_radius = 1.5
+        vert_offset = -0.5
+        mirror_center_a = np.array([6.5, vert_offset, 0])
+        mirror_center_b = np.array([-6.5, vert_offset, 0])
+        mirror_radius = 2
         mirror_focal_len = 3.5
 
-        mirror_a, center_of_curvature_a = make_mirror(
+        mirror_a, _ = make_mirror(
             mirror_radius,
             mirror_focal_len,
             mirror_center_a,
             -1,
         )
         self.add(mirror_a)
-        # self.add(center_of_curvature_a)
 
-        mirror_b, center_of_curvature_b = make_mirror(
+        mirror_b, _ = make_mirror(
             mirror_radius,
             mirror_focal_len,
             mirror_center_b,
             1,
         )
         self.add(mirror_b)
-        # self.add(center_of_curvature_b)
-        # center_of_curvature_point = center_of_curvature.get_center()
 
         # -- Add parallel light rays
         arc_start = 0.05
@@ -69,7 +50,7 @@ class SchlierenSetup(Scene):
         self.add(parallel_light_rays)
 
         # -- Add light source and rays
-        light_source_point = np.array([-2.5, -2.5, 0])
+        light_source_point = np.array([-1, -2.75 + vert_offset, 0])
 
         self.add(Dot(light_source_point, color=LIGHT_COLOR_A))
         self.add(
@@ -91,16 +72,18 @@ class SchlierenSetup(Scene):
 
         dist_from_focal_point = 0.7
 
-        self.add(make_light_rays_from_point(
-            light_focus_point,
-            mirror_a,
-            arc_start,
-            arc_end,
-            num_rays,
-            light_ray_color=LIGHT_COLOR_A,
-            extension_amount=dist_from_focal_point,
-            extension_direction=light_vector
-        ))
+        self.add(
+            make_light_rays_from_point(
+                light_focus_point,
+                mirror_a,
+                arc_start,
+                arc_end,
+                num_rays,
+                light_ray_color=LIGHT_COLOR_A,
+                extension_amount=dist_from_focal_point,
+                extension_direction=light_vector,
+            )
+        )
 
         # -- Add blocker
         blocker = make_blocker(
@@ -118,7 +101,3 @@ class SchlierenSetup(Scene):
         camera = Camera(0.5, 1, 0.5, 0.25, angle_deg=(light_vector_angle - PI) / DEGREES)
         camera.align_with_point_to_lens(light_focus_point + dist_from_focal_point * light_vector_unit)
         self.add(camera.create_camera(CAMERA_COLOR, CAMERA_COLOR))
-
-        # -- Remove grid and labels
-        # self.remove(grid)
-        # self.remove(labels)
