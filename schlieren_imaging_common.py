@@ -239,7 +239,7 @@ def make_lens(
     lens_center: Vector3D = ORIGIN,
     lens_color: ManimColor = LENS_COLOR,
     lens_opacity: float = 1,
-) -> tuple[VMobject, tuple[Line, Line], Dot, Dot]:
+) -> dict[str, ArcPolygon | tuple[Line, Line] | tuple[Dot, Dot] | Line]:
     lens_arc_angle = np.atan2(lens_radius, lens_focal_len)
     lens_top = lens_center + lens_radius * UP
     lens_bottom = lens_center + lens_radius * DOWN
@@ -258,7 +258,13 @@ def make_lens(
     lens_a = Line(lens_top, lens_bottom, path_arc=lens_arc_angle * 2)
     lens_b = Line(lens_top, lens_bottom, path_arc=-lens_arc_angle * 2)
 
-    return lens, (lens_a, lens_b), Dot(lens_center + lens_focal_len * LEFT), Dot(lens_center + lens_focal_len * RIGHT)
+    return {
+        "lens": lens,
+        "lens_curved_parts": (lens_a, lens_b),
+        "focal_points": (Dot(lens_center + lens_focal_len * LEFT), Dot(lens_center + lens_focal_len * RIGHT)),
+        "midline": Line(lens_top, lens_bottom),
+        "midpoint": np.array(lens_center),
+    }
 
 
 def make_blocker(
