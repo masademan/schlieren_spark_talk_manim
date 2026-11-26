@@ -5,6 +5,7 @@ from schlieren_imaging_common import (
     Camera,
     make_grid,
     make_lens,
+    make_mirror,
     make_blocker,
     make_light_rays_from_point,
     make_light_rays_between_curves,
@@ -14,8 +15,6 @@ from schlieren_imaging_common import (
     CAMERA_COLOR,
     BLOCKER_COLOR,
 )
-
-# lens use the from_point for the light going in/out of the lens, and the between mirrors for when going through the lens
 
 
 # Scene
@@ -33,7 +32,9 @@ class SchlierenSetup(Scene):
         self.embed()
 
         # -- Draw grid
-        self.play(*[Create(item) for item in make_grid(max_x, max_y, 0.5, font_size=16, flip_y_labels=True, do_grid=True)])
+        grid, labels = make_grid(max_x, max_y, 0.5, font_size=16, flip_y_labels=True, do_grid=True)
+        self.add(grid)
+        self.add(labels)
 
         # -- Draw lens
         # self.play(*[Create(item) for item in make_lens(3, 4, ORIGIN, LENS_COLOR)])
