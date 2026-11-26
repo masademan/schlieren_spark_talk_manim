@@ -283,13 +283,52 @@ def make_blocker(
     return Polygon(*point_list, color=blocker_color, fill_color=blocker_color, fill_opacity=1, stroke_color=WHITE)
 
 
+def set_line_length(
+    og_line: Line,
+    new_length: int | float,
+    extend_from_start: bool = True,
+    reverse_ends: bool = False,
+    line_color: ManimColor | None = WHITE,
+) -> Line:
+    if line_color == None:
+        line_color = og_line.color
+
+    if extend_from_start:
+        side_a = og_line.get_start()
+        side_b = og_line.get_end()
+    else:
+        side_a = og_line.get_end()
+        side_b = og_line.get_start()
+
+    light_ray_vector = side_a - side_b
+    og_len = np.linalg.norm(light_ray_vector)
+    light_ray_vector_unit = light_ray_vector / og_len
+
+    if reverse_ends:
+        return Line(
+            side_b,
+            side_b + light_ray_vector_unit * new_length,
+            color=line_color,
+        )
+
+    else:
+        return Line(
+            side_b + light_ray_vector_unit * new_length,
+            side_b,
+            color=line_color,
+        )
+
+
 def extend_line(
     og_line: Line,
     extension_amount: int | float,
     extend_from_start: bool = True,
     reverse_ends: bool = False,
-    line_color: ManimColor = WHITE,
+    line_color: ManimColor | None = WHITE,
 ) -> Line:
+    if line_color == None:
+        line_color = og_line.color
+
     if extend_from_start:
         side_a = og_line.get_start()
         side_b = og_line.get_end()
@@ -406,3 +445,43 @@ def make_light_rays_between_curves(
         light_rays = VGroup(*light_rays[::-1])
 
     return light_rays
+
+
+def make_air_pocket(
+    pocket_center: Vector3D,
+    pocket_width: int | float,
+    pocket_height: int | float,
+    top_bottom_curve: int | float,
+    side_curve: int | float,
+    pocket_color: ManimColor = WHITE,
+    pocket_opacity: float = 1,
+) -> dict[str, ArcPolygon | tuple[Line, Line, Line, Line] | Vector3D]:
+    p1 = pocket_center + pocket_width / 2 * LEFT + pocket_height / 2 * UP  # UL
+    p2 = pocket_center + pocket_width / 2 * RIGHT + pocket_height / 2 * UP  # UR
+    p3 = pocket_center + pocket_width / 2 * RIGHT + pocket_height / 2 * DOWN  # DR
+    p4 = pocket_center + pocket_width / 2 * LEFT + pocket_height / 2 * DOWN  # DL
+
+    air_pocket = ArcPolygon(
+        p1,
+        p2,
+        p3,
+        p4,
+        arc_config=[
+            {"angle": top_bottom_curve, "color": WHITE, "stroke_width": 4},
+            {"angle": side_curve, "color": WHITE, "stroke_width": 4},
+            {"angle": top_bottom_curve, "color": WHITE, "stroke_width": 4},
+            {"angle": side_curve, "color": WHITE, "stroke_width": 4},
+        ],
+        fill_color=pocket_color,
+        fill_opacity=pocket_opacity,
+    )
+
+    top_curve = Line(p1, p2, path_arc=top_bottom_curve)
+    right_curve = Line(p2, p3, path_arc=side_curve)
+    bottom_curve = Line(p3, p4, path_arc=top_bottom_curve)
+    left_curve = Line(p4, p1, path_arc=side_curve)
+
+    return {
+        "air_pocket": air_pocket,
+        "curved_sides": (top_curve, right_curve, bottom_curve, left_curve),
+    }

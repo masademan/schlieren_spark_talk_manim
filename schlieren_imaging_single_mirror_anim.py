@@ -7,6 +7,7 @@ from schlieren_imaging_common import (
     make_lens,
     make_mirror,
     make_blocker,
+    make_air_pocket,
     make_light_rays_from_point,
     make_light_rays_between_curves,
     LIGHT_COLOR_A,
@@ -115,6 +116,8 @@ class SchlierenSetup(Scene):
         set_group_z_index(camera_vgroup, 2)
         set_group_z_index(reflected_light_rays, 1)
         self.play(Create(reflected_light_rays))
+
+        # -- Add air pocket
 
         # -- Remove grid
         self.remove(grid)
