@@ -455,7 +455,7 @@ def make_air_pocket(
     side_curve: int | float,
     pocket_color: ManimColor = WHITE,
     pocket_opacity: float = 1,
-) -> dict[str, ArcPolygon | tuple[Line, Line, Line, Line] | Vector3D]:
+) -> dict[str, ArcPolygon | tuple[Line, Line, Line, Line]]:
     p1 = pocket_center + pocket_width / 2 * LEFT + pocket_height / 2 * UP  # UL
     p2 = pocket_center + pocket_width / 2 * RIGHT + pocket_height / 2 * UP  # UR
     p3 = pocket_center + pocket_width / 2 * RIGHT + pocket_height / 2 * DOWN  # DR
@@ -476,12 +476,119 @@ def make_air_pocket(
         fill_opacity=pocket_opacity,
     )
 
-    top_curve = Line(p1, p2, path_arc=-top_bottom_curve)
-    right_curve = Line(p2, p3, path_arc=-side_curve)
-    bottom_curve = Line(p3, p4, path_arc=-top_bottom_curve)
-    left_curve = Line(p4, p1, path_arc=-side_curve)
+    top_curve = Line(p1, p2, path_arc=-top_bottom_curve * DEGREES)
+    right_curve = Line(p2, p3, path_arc=-side_curve * DEGREES)
+    bottom_curve = Line(p3, p4, path_arc=-top_bottom_curve * DEGREES)
+    left_curve = Line(p4, p1, path_arc=-side_curve * DEGREES)
 
     return {
         "air_pocket": air_pocket,
         "curved_sides": (top_curve, right_curve, bottom_curve, left_curve),
     }
+
+
+def point_on_arc(
+    center: np.ndarray,
+    radius: int | float,
+    arc_start_point: np.ndarray,
+    arc_end_point: np.ndarray,
+    point: np.ndarray,
+) -> bool:
+    return False
+
+
+def point_on_line(line: Line, point: np.ndarray) -> bool:
+    return False
+
+
+def intersection_between_line_and_curve(
+    line: Line, curve: Line | Arc
+) -> list[Vector3D]:  # Works for both Line(path_arc=...) and ArcBetweenPoints (from ArcPolygon.arcs)
+    theta = getattr(curve, "path_arc", None)
+    if theta is None:
+        theta = getattr(curve, "angle", 0)
+
+    line_start = line.get_start()
+    line_end = line.get_end()
+    line_vector = line_end - line_start
+    curve_start = curve.get_start()
+    curve_end = curve.get_end()
+
+    # Case 1: The side has zero curvature (straight segment)
+    if np.isclose(theta, 0):
+        # 2D segment-segment intersection using cross products
+        r = line_vector[:2]
+        s = (curve_end - curve_start)[:2]
+        rxs = r[0] * s[1] - r[1] * s[0]
+        if np.isclose(rxs, 0):
+            return []
+        qp = (curve_start - line_start)[:2]
+        t = (qp[0] * s[1] - qp[1] * s[0]) / rxs
+        u = (qp[0] * r[1] - qp[1] * r[0]) / rxs
+        if 0 <= t <= 1 and 0 <= u <= 1:
+            return [(t, line_start + t * line_vector)]
+        return []
+
+    # Case 2: Non-zero path_arc -> reconstruct circle center C and radius R
+    chord = curve_end - curve_start
+    chord_len = np.linalg.norm(chord)
+    chord_midpoint = (curve_start + curve_end) / 2
+    perpendicular_to_chord = np.array([-chord[1], chord[0], 0]) / chord_len
+    RADIUS = chord_len / (2 * np.sin(abs(theta) / 2))
+    CENTER = chord_midpoint + perpendicular_to_chord * (np.cos(theta / 2) * RADIUS) * np.sign(theta)
+
+    full_circle_intersections = []
+
+    if np.isclose(line_start[0], line_end[0]):  # A vertical line
+        discriminant = 4 * (RADIUS**2 - (line_start[0] - CENTER[0]) ** 2)
+
+        if np.isclose(discriminant, 0):  # discriminant = 0 ; 1 intersection
+            full_circle_intersections.append(np.array([line_start[0], CENTER[1], 0]))
+        elif discriminant < 0:  # discriminant < 0 ; 0 intersections
+            return []
+        else:  # discriminant > 0 ; 2 intersections
+            offset = np.sqrt(discriminant / 4)
+            full_circle_intersections.append(np.array([line_start[0], CENTER[1] + offset, 0]))
+            full_circle_intersections.append(np.array([line_start[0], CENTER[1] - offset, 0]))
+
+    else:  # A non-vertical line
+        m = line_vector[1] / line_vector[0]
+        b = line_start[1] - m * line_start[0]
+
+        A = 1 + m**2
+        B = 2 * (m * (b - CENTER[1]) - CENTER[0])
+        C = CENTER[0] ** 2 + (b - CENTER[1]) ** 2 - RADIUS**2
+
+        discriminant = B**2 - 4 * A * C
+
+        if np.isclose(discriminant, 0):  # discriminant = 0 ; 1 intersection
+            x = -B / (2 * A)
+            y = m * x + b
+
+            full_circle_intersections.append(np.array([x, y, 0]))
+        elif discriminant < 0:  # discriminant < 0 ; 0 intersections
+            return []
+        else:  # discriminant > 0 ; 2 intersections
+            offset = np.sqrt(discriminant)
+
+            x1, x2 = (-B + offset) / (2 * A), (-B - offset) / (2 * A)
+            y1, y2 = m * x1 + b, m * x2 + b
+
+            full_circle_intersections.append(np.array([x1, y1, 0]))
+            full_circle_intersections.append(np.array([x2, y2, 0]))
+
+    # Check if the intersections are valid
+    valid_intersections = []
+
+    for intersection in full_circle_intersections:
+        # Lies on the arc
+        if not point_on_arc(CENTER, RADIUS, curve_start, curve_end, intersection):
+            continue
+
+        # Lies on the line segment
+        if not point_on_line(line, intersection):
+            continue
+
+        valid_intersections.append(intersection)
+
+    return valid_intersections

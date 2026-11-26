@@ -10,6 +10,7 @@ from schlieren_imaging_common import (
     make_air_pocket,
     make_light_rays_from_point,
     make_light_rays_between_curves,
+    intersection_between_line_and_curve,
     LIGHT_COLOR_A,
     LIGHT_COLOR_B,
     LENS_COLOR,
@@ -120,6 +121,13 @@ class SchlierenSetup(Scene):
         # -- Add air pocket
         air_pocket_data = make_air_pocket([5, 0, 0], 0.5, 2, 130, 60, LENS_COLOR, 0.5)
         self.add(air_pocket_data["air_pocket"])
+
+        # -- Intersetion test
+        for line in reflected_light_rays:
+            intersections = intersection_between_line_and_curve(line, air_pocket_data["curved_sides"][1])
+            if len(intersections) == 0:
+                continue
+            self.add(Dot(intersections[0]))
 
         # -- Remove grid
         self.remove(grid)
