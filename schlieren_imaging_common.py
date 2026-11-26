@@ -239,7 +239,7 @@ def make_lens(
     lens_center: Vector3D = ORIGIN,
     lens_color: ManimColor = LENS_COLOR,
     lens_opacity: float = 1,
-) -> tuple[VMobject, Dot, Dot]:
+) -> tuple[VMobject, tuple[Line, Line], Dot, Dot]:
     lens_arc_angle = np.atan2(lens_radius, lens_focal_len)
     lens_top = lens_center + lens_radius * UP
     lens_bottom = lens_center + lens_radius * DOWN
@@ -255,7 +255,10 @@ def make_lens(
         fill_opacity=lens_opacity,
     )
 
-    return lens, Dot(lens_center + lens_focal_len * LEFT), Dot(lens_center + lens_focal_len * RIGHT)
+    lens_a = Line(lens_top, lens_bottom, path_arc=lens_arc_angle * 2)
+    lens_b = Line(lens_top, lens_bottom, path_arc=-lens_arc_angle * 2)
+
+    return lens, (lens_a, lens_b), Dot(lens_center + lens_focal_len * LEFT), Dot(lens_center + lens_focal_len * RIGHT)
 
 
 def make_blocker(
@@ -276,9 +279,9 @@ def make_blocker(
 
 def make_light_rays_from_point(
     light_origin: Vector3D,
-    mirror: Arc,
-    arc_start_alpha: float = 0,
-    arc_end_alpha: float = 1,
+    curve: Arc | Line,
+    start_alpha: float = 0,
+    end_alpha: float = 1,
     num_rays: int = 2,  # Min is 2, throw error if it's less than 2
     light_ray_color: ManimColor = WHITE,
     reverse: bool = False,
@@ -290,8 +293,8 @@ def make_light_rays_from_point(
 
     light_rays = VGroup()
 
-    for alpha in np.linspace(arc_start_alpha, arc_end_alpha, num_rays):
-        light_rays.add(Line(light_origin, mirror.point_from_proportion(alpha), color=light_ray_color))
+    for alpha in np.linspace(start_alpha, end_alpha, num_rays):
+        light_rays.add(Line(light_origin, curve.point_from_proportion(alpha), color=light_ray_color))
 
     if extension_amount != 0:
         extended_light_rays = VGroup()
@@ -323,13 +326,13 @@ def make_light_rays_from_point(
     return light_rays
 
 
-def make_light_rays_between_mirrors(
-    mirror_a: Arc,
-    mirror_b: Arc,
-    arc_start_alpha_a: float = 0,
-    arc_end_alpha_a: float = 1,
-    arc_start_alpha_b: float = 0,
-    arc_end_alpha_b: float = 1,
+def make_light_rays_between_curves(
+    curve_a: Arc | Line,
+    curve_b: Arc | Line,
+    start_alpha_a: float = 0,
+    end_alpha_a: float = 1,
+    start_alpha_b: float = 0,
+    end_alpha_b: float = 1,
     num_rays: int = 2,  # Min is 2, throw error if it's less than 2
     light_ray_color: ManimColor = WHITE,
     reverse: bool = False,
@@ -340,10 +343,10 @@ def make_light_rays_between_mirrors(
     light_rays = VGroup()
 
     for alpha_a, alpha_b in zip(
-        np.linspace(arc_start_alpha_a, arc_end_alpha_a, num_rays), np.linspace(arc_start_alpha_b, arc_end_alpha_b, num_rays)
+        np.linspace(start_alpha_a, end_alpha_a, num_rays), np.linspace(start_alpha_b, end_alpha_b, num_rays)
     ):
         light_rays.add(
-            Line(mirror_a.point_from_proportion(alpha_a), mirror_b.point_from_proportion(alpha_b), color=light_ray_color)
+            Line(curve_a.point_from_proportion(alpha_a), curve_b.point_from_proportion(alpha_b), color=light_ray_color)
         )
 
     if reverse:

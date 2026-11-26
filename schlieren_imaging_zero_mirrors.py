@@ -7,7 +7,7 @@ from schlieren_imaging_common import (
     make_lens,
     make_blocker,
     make_light_rays_from_point,
-    make_light_rays_between_mirrors,
+    make_light_rays_between_curves,
     LIGHT_COLOR_A,
     LIGHT_COLOR_B,
     LENS_COLOR,
@@ -16,6 +16,7 @@ from schlieren_imaging_common import (
 )
 
 # lens use the from_point for the light going in/out of the lens, and the between mirrors for when going through the lens
+
 
 # Scene
 class SchlierenSetup(Scene):
