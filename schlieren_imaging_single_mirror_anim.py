@@ -124,7 +124,7 @@ class SchlierenSetup(Scene):
 
         # -- Intersetion test
         for line in reflected_light_rays:
-            intersections = intersection_between_line_and_curve(line, air_pocket.arcs[1])
+            intersections = intersection_between_line_and_curve(line, air_pocket[1])
             if len(intersections) == 0:
                 continue
             self.add(*[Dot(item) for item in intersections])
