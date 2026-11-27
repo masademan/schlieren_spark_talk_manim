@@ -137,8 +137,8 @@ class SchlierenSetup(Scene):
         cold_air_refracted_reflect_light_rays = make_air_refracted_rays(reflected_light_rays, air_pocket, [10, -10], blocker=blocker)
 
         # self.play(*make_ray_creating_animation(hot_air_refracted_reflect_light_rays))
-        # self.play(*make_ray_creating_animation(cold_air_refracted_reflect_light_rays))
-        self.play(*make_ray_creating_animation(reflected_light_rays))
+        self.play(*make_ray_creating_animation(cold_air_refracted_reflect_light_rays))
+        # self.play(*make_ray_creating_animation(reflected_light_rays))
 
         # -- Remove grid
         self.remove(grid)
