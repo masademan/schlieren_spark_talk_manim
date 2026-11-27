@@ -112,22 +112,27 @@ class SchlierenSetup(Scene):
             extension_amount=dist_from_focal_point,
             extension_direction=LEFT,
         )
-        # camera_vgroup.set_z_index(2)
-        # reflected_light_rays.set_z_index(1)
-        set_group_z_index(camera_vgroup, 2)
-        set_group_z_index(reflected_light_rays, 1)
-        self.play(Create(reflected_light_rays))
+        # set_group_z_index(camera_vgroup, 2)
+        # set_group_z_index(reflected_light_rays, 1)
+
+        hot_air_refracted_reflect_light_rays = reflected_light_rays.copy()
+        cold_air_refracted_reflect_light_rays = reflected_light_rays.copy()
+
+        # self.play(Create(reflected_light_rays))
 
         # -- Add air pocket
         air_pocket = make_air_pocket([5, 0, 0], 0.5, 2, 130, 60, LENS_COLOR, 0.5)
-        self.add(air_pocket)
+        self.play(Create(air_pocket))
 
         # -- Intersetion test
-        for line in reflected_light_rays:
+        air_refracted_test = hot_air_refracted_reflect_light_rays
+        for line in air_refracted_test:
             intersections = intersection_between_line_and_curve(line, air_pocket[1])
             if len(intersections) == 0:
                 continue
-            self.add(*[Dot(item) for item in intersections])
+            line.put_start_and_end_on(line.get_start(), intersections[0])
+            # self.add(*[Dot(item) for item in intersections])
+        self.play(Create(air_refracted_test))
 
         # -- Remove grid
         self.remove(grid)

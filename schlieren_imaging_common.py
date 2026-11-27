@@ -622,3 +622,11 @@ def intersection_between_line_and_curve(
         valid_intersections.append(intersection)
 
     return valid_intersections
+
+
+def make_air_refracted_rays(
+    og_rays: VGroup[Line],
+    air_pocket: ArcPolygon,
+    angle_deg_changes: list[int | float],
+) -> VGroup[Line]:
+    pass
