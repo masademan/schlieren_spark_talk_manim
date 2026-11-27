@@ -4,13 +4,11 @@ from manim_interactive import *
 from schlieren_imaging_common import (
     Camera,
     make_grid,
-    make_lens,
     make_mirror,
     make_blocker,
     make_air_pocket,
+    make_air_refracted_rays,
     make_light_rays_from_point,
-    make_light_rays_between_curves,
-    intersection_between_line_and_curve,
     LIGHT_COLOR_A,
     LIGHT_COLOR_B,
     LENS_COLOR,
@@ -87,8 +85,9 @@ class SchlierenSetup(Scene):
 
         # -- Draw light source rays
         self.play(
-            Create(
-                make_light_rays_from_point(
+            *[
+                Create(item)
+                for item in make_light_rays_from_point(
                     light_focus_point,
                     mirror,
                     arc_start,
@@ -96,8 +95,20 @@ class SchlierenSetup(Scene):
                     num_rays,
                     LIGHT_COLOR_A,
                 )
-            )
+            ]
         )
+        # self.play(
+        #     Create(
+        #         make_light_rays_from_point(
+        #             light_focus_point,
+        #             mirror,
+        #             arc_start,
+        #             arc_end,
+        #             num_rays,
+        #             LIGHT_COLOR_A,
+        #         )
+        #     )
+        # )
 
         # -- Draw reflected light rays
         reflected_light_rays = make_light_rays_from_point(
@@ -115,9 +126,6 @@ class SchlierenSetup(Scene):
         # set_group_z_index(camera_vgroup, 2)
         # set_group_z_index(reflected_light_rays, 1)
 
-        hot_air_refracted_reflect_light_rays = reflected_light_rays.copy()
-        cold_air_refracted_reflect_light_rays = reflected_light_rays.copy()
-
         # self.play(Create(reflected_light_rays))
 
         # -- Add air pocket
@@ -125,14 +133,11 @@ class SchlierenSetup(Scene):
         self.play(Create(air_pocket))
 
         # -- Intersetion test
-        air_refracted_test = hot_air_refracted_reflect_light_rays
-        for line in air_refracted_test:
-            intersections = intersection_between_line_and_curve(line, air_pocket[1])
-            if len(intersections) == 0:
-                continue
-            line.put_start_and_end_on(line.get_start(), intersections[0])
-            # self.add(*[Dot(item) for item in intersections])
-        self.play(Create(air_refracted_test))
+        hot_air_refracted_reflect_light_rays = make_air_refracted_rays(reflected_light_rays, air_pocket, [10, -10])
+        cold_air_refracted_reflect_light_rays = make_air_refracted_rays(reflected_light_rays, air_pocket, [-5, 5])
+
+        # self.play(Create(hot_air_refracted_reflect_light_rays))
+        self.play(Create(cold_air_refracted_reflect_light_rays))
 
         # -- Remove grid
         self.remove(grid)

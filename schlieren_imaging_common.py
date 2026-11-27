@@ -357,9 +357,9 @@ def extend_line(
 
 def angle_of_line_rad(line: Line, reverse_end: bool = False) -> float:
     if reverse_end:
-        line_vector = line.get_end() - line.get_start()
-    else:
         line_vector = line.get_start() - line.get_end()
+    else:
+        line_vector = line.get_end() - line.get_start()
 
     return np.atan2(line_vector[1], line_vector[0])  # Radians
 
@@ -397,7 +397,7 @@ def make_light_rays_from_point(
         extension_angle = np.atan2(extension_direction[1], extension_direction[0])  # Radians
 
         for light_ray in light_rays:
-            light_ray_angle = angle_of_line_rad(light_ray)  # Radians
+            light_ray_angle = angle_of_line_rad(light_ray, reverse_end=True)  # Radians
 
             light_ray_extension_amount = extension_amount / np.cos(light_ray_angle - extension_angle)
 
@@ -624,9 +624,81 @@ def intersection_between_line_and_curve(
     return valid_intersections
 
 
+def make_line(
+    length: int | float,
+    angle_deg: int | float,
+    start_point: Vector3D = ORIGIN,
+    color: ManimColor = WHITE,
+) -> Line:
+    line_vector = length * np.array([np.cos(angle_deg * DEGREES), np.sin(angle_deg * DEGREES), 0])
+    return Line(start_point, start_point + line_vector, color=color)
+
+
+def trim_line(
+        og_line: Line,
+        trimming_point: Vector3D,
+) -> Line:
+    return Line(og_line.get_start(), trimming_point, color=og_line.get_color())
+
+
+def bend_line(
+    og_line: Line,
+    bending_point: Vector3D,
+    angle_change_deg: int | float,
+) -> tuple[Line, Line]:
+    line_a = trim_line(og_line, bending_point)
+
+    og_angle = angle_of_line_deg(og_line)
+    og_len = og_line.get_length()
+    a_len = line_a.get_length()
+
+    line_b = make_line(og_len - a_len, og_angle + angle_change_deg, bending_point, og_line.get_color())
+
+    return line_a, line_b
+
+
 def make_air_refracted_rays(
     og_rays: VGroup[Line],
     air_pocket: ArcPolygon,
     angle_deg_changes: list[int | float],
-) -> VGroup[Line]:
-    pass
+    blocker: Polygon | None = None,
+) -> VGroup[Line | VGroup[Line]]:
+    new_rays = VGroup()
+
+    change_idx = 0
+
+    for og_ray in og_rays:
+        first_intersections = intersection_between_line_and_curve(og_ray, air_pocket[1])
+
+        if len(first_intersections) == 0:
+            new_rays.add(og_ray)
+            continue
+
+        # Make new ray
+        new_ray = VGroup()
+
+        # Trim ray + Extend with an angle
+        if change_idx == len(angle_deg_changes):
+            raise IndexError("not enough angle_deg_changes for the number of intersections")
+
+        angle_change = angle_deg_changes[change_idx]
+        change_idx += 1
+
+        new_ray_a, new_ray_b = bend_line(og_ray, first_intersections[0], angle_change)
+        new_ray.add(new_ray_a)
+
+        second_intersections = intersection_between_line_and_curve(new_ray_b, air_pocket[3])
+
+        if len(second_intersections) == 0:
+            new_ray.add(new_ray_b)
+            new_rays.add(new_ray)
+            continue
+
+        # Extend out of the pocket
+        new_ray_b_a, new_ray_b_b = bend_line(new_ray_b, second_intersections[0], -angle_change)
+
+        new_ray.add(new_ray_b_a)
+        new_ray.add(new_ray_b_b)
+        new_rays.add(new_ray)
+
+    return new_rays
