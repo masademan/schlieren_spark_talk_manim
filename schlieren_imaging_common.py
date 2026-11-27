@@ -455,7 +455,7 @@ def make_air_pocket(
     side_curve: int | float,
     pocket_color: ManimColor = WHITE,
     pocket_opacity: float = 1,
-) -> dict[str, ArcPolygon | tuple[Line, Line, Line, Line]]:
+) -> ArcPolygon:
     p1 = pocket_center + pocket_width / 2 * LEFT + pocket_height / 2 * UP  # UL
     p2 = pocket_center + pocket_width / 2 * RIGHT + pocket_height / 2 * UP  # UR
     p3 = pocket_center + pocket_width / 2 * RIGHT + pocket_height / 2 * DOWN  # DR
@@ -476,16 +476,7 @@ def make_air_pocket(
         fill_opacity=pocket_opacity,
     )
 
-    top_curve = Line(p1, p2, path_arc=-top_bottom_curve * DEGREES)
-    right_curve = Line(p2, p3, path_arc=-359 * DEGREES)
-    # right_curve = Line(p2, p3, path_arc=-side_curve * DEGREES)
-    bottom_curve = Line(p3, p4, path_arc=-top_bottom_curve * DEGREES)
-    left_curve = Line(p4, p1, path_arc=-side_curve * DEGREES)
-
-    return {
-        "air_pocket": air_pocket,
-        "curved_sides": (top_curve, right_curve, bottom_curve, left_curve),
-    }
+    return air_pocket
 
 
 def point_on_arc(
@@ -559,12 +550,12 @@ def intersection_between_line_and_curve(
         qp = (curve_start - line_start)[:2]
         t = (qp[0] * s[1] - qp[1] * s[0]) / rxs
         u = (qp[0] * r[1] - qp[1] * r[0]) / rxs
+
         if 0 <= t <= 1 and 0 <= u <= 1:
             return [line_start + t * line_vector]
         return []
 
     # Case 2: Non-zero path_arc -> reconstruct circle center C and radius R
-    print("--------")
     chord = curve_end - curve_start
     chord_len = np.linalg.norm(chord)
 

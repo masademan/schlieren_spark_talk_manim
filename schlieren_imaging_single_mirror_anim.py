@@ -119,13 +119,12 @@ class SchlierenSetup(Scene):
         self.play(Create(reflected_light_rays))
 
         # -- Add air pocket
-        air_pocket_data = make_air_pocket([5, 0, 0], 0.5, 2, 130, 60, LENS_COLOR, 0.5)
-        self.add(air_pocket_data["air_pocket"])
+        air_pocket = make_air_pocket([5, 0, 0], 0.5, 2, 130, 60, LENS_COLOR, 0.5)
+        self.add(air_pocket)
 
         # -- Intersetion test
-        i = 3
-        for line in reflected_light_rays[i:i + 1]:
-            intersections = intersection_between_line_and_curve(line, air_pocket_data["curved_sides"][1])
+        for line in reflected_light_rays:
+            intersections = intersection_between_line_and_curve(line, air_pocket.arcs[1])
             if len(intersections) == 0:
                 continue
             self.add(*[Dot(item) for item in intersections])
