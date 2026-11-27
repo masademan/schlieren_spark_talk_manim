@@ -634,25 +634,58 @@ def make_line(
     return Line(start_point, start_point + line_vector, color=color)
 
 
+def get_the_edges_of_a_polygon(poly: Polygon) -> list[Line]:
+    vertices = poly.get_vertices()
+
+    return [
+        Line(vertices[i], vertices[(i + 1) % len(vertices)])
+        for i in range(len(vertices))
+    ]
+
+
 def trim_line(
-        og_line: Line,
-        trimming_point: Vector3D,
+    og_line: Line,
+    trimming_point: Vector3D,
 ) -> Line:
     return Line(og_line.get_start(), trimming_point, color=og_line.get_color())
+
+
+def trim_line_from_polygon(
+    og_line: Line,
+    polygon: Polygon,
+) -> Line:
+    new_line = og_line.copy()
+
+    for line in get_the_edges_of_a_polygon(polygon):
+        intersection = intersection_between_line_and_curve(new_line, line)
+
+        if len(intersection) == 0:
+            continue
+
+        new_line = trim_line(new_line, intersection[0])
+
+    return new_line
 
 
 def bend_line(
     og_line: Line,
     bending_point: Vector3D,
     angle_change_deg: int | float,
+    bend_type: Literal["preserve_length", "preserve_ending_x"] = "preserve_length"
 ) -> tuple[Line, Line]:
     line_a = trim_line(og_line, bending_point)
 
-    og_angle = angle_of_line_deg(og_line)
-    og_len = og_line.get_length()
-    a_len = line_a.get_length()
+    if bend_type == "preserve_length":
+        og_angle = angle_of_line_deg(og_line)
+        og_len = og_line.get_length()
+        a_len = line_a.get_length()
 
-    line_b = make_line(og_len - a_len, og_angle + angle_change_deg, bending_point, og_line.get_color())
+        line_b = make_line(og_len - a_len, og_angle + angle_change_deg, bending_point, og_line.get_color())
+    elif bend_type == "preserve_ending_x":
+        # TODO
+        pass
+    else:
+        raise ValueError(f"unknown bend_type: '{bend_type}'")
 
     return line_a, line_b
 
@@ -697,8 +730,16 @@ def make_air_refracted_rays(
         # Extend out of the pocket
         new_ray_b_a, new_ray_b_b = bend_line(new_ray_b, second_intersections[0], -angle_change)
 
+        if blocker is not None:
+            new_ray_b_b = trim_line_from_polygon(new_ray_b_b, blocker)
+
         new_ray.add(new_ray_b_a)
         new_ray.add(new_ray_b_b)
         new_rays.add(new_ray)
 
     return new_rays
+
+def make_ray_creating_animation(
+        rays: VGroup[Line | VGroup[Line]]
+) -> list[Animation]:
+    return [Create(ray) for ray in rays]
