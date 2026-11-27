@@ -97,19 +97,8 @@ class SchlierenSetup(Scene):
                 )
             )
         )
-        # self.play(
-        #     Create(
-        #         make_light_rays_from_point(
-        #             light_focus_point,
-        #             mirror,
-        #             arc_start,
-        #             arc_end,
-        #             num_rays,
-        #             LIGHT_COLOR_A,
-        #         )
-        #     )
-        # )
 
+        """
         # -- Draw reflected light rays
         reflected_light_rays = make_light_rays_from_point(
             camera_focus_point,
@@ -139,6 +128,7 @@ class SchlierenSetup(Scene):
         # self.play(*make_ray_creating_animation(hot_air_refracted_reflect_light_rays))
         self.play(*make_ray_creating_animation(cold_air_refracted_reflect_light_rays))
         # self.play(*make_ray_creating_animation(reflected_light_rays))
+        """
 
         # -- Remove grid
         self.remove(grid)
