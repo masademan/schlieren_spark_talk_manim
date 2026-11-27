@@ -123,11 +123,12 @@ class SchlierenSetup(Scene):
         self.add(air_pocket_data["air_pocket"])
 
         # -- Intersetion test
-        for line in reflected_light_rays:
+        i = 3
+        for line in reflected_light_rays[i:i + 1]:
             intersections = intersection_between_line_and_curve(line, air_pocket_data["curved_sides"][1])
             if len(intersections) == 0:
                 continue
-            self.add(Dot(intersections[0]))
+            self.add(*[Dot(item) for item in intersections])
 
         # -- Remove grid
         self.remove(grid)

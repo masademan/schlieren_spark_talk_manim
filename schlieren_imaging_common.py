@@ -477,7 +477,8 @@ def make_air_pocket(
     )
 
     top_curve = Line(p1, p2, path_arc=-top_bottom_curve * DEGREES)
-    right_curve = Line(p2, p3, path_arc=-side_curve * DEGREES)
+    right_curve = Line(p2, p3, path_arc=-359 * DEGREES)
+    # right_curve = Line(p2, p3, path_arc=-side_curve * DEGREES)
     bottom_curve = Line(p3, p4, path_arc=-top_bottom_curve * DEGREES)
     left_curve = Line(p4, p1, path_arc=-side_curve * DEGREES)
 
@@ -491,22 +492,55 @@ def point_on_arc(
     center: np.ndarray,
     radius: int | float,
     arc_start_point: np.ndarray,
-    arc_end_point: np.ndarray,
+    theta: float,
     point: np.ndarray,
 ) -> bool:
-    return False
+    OP = point - center
+    OP_len = np.linalg.norm(OP)
+
+    if not np.isclose(OP_len - radius, 0):
+        return False
+
+    arc_start_angle_rad = np.atan2(arc_start_point[1] - center[1], arc_start_point[0] - center[0])
+    point_angle_rad = np.atan2(point[1] - center[1], point[0] - center[0])
+
+    start_to_point_angle_diff_rad = ((point_angle_rad - arc_start_angle_rad) * np.sign(theta)) % TAU
+
+    return start_to_point_angle_diff_rad <= abs(theta) + 1e-6
 
 
 def point_on_line(line: Line, point: np.ndarray) -> bool:
-    return False
+    A = line.get_start()
+    B = line.get_end()
+
+    zero_vector = np.zeros_like(A)
+
+    if np.allclose(A - B, zero_vector):
+        return False
+
+    if np.allclose(A - point, zero_vector) or np.allclose(B - point, zero_vector):
+        return True
+
+    AP = point - A
+    AB = B - A
+
+    AP_len = np.linalg.norm(AP)
+    AB_len = np.linalg.norm(AB)
+
+    if AP_len > AB_len:
+        return False
+
+    cos_theta = np.dot(AP, AB) / (AP_len * AB_len)
+    return bool(np.isclose(cos_theta, 1))
 
 
 def intersection_between_line_and_curve(
     line: Line, curve: Line | Arc
 ) -> list[Vector3D]:  # Works for both Line(path_arc=...) and ArcBetweenPoints (from ArcPolygon.arcs)
-    theta = getattr(curve, "path_arc", None)
-    if theta is None:
-        theta = getattr(curve, "angle", 0)
+    if isinstance(curve, Line):
+        theta = getattr(curve, "path_arc", 0) or 0
+    elif isinstance(curve, Arc):
+        theta = getattr(curve, "angle", 0) or 0
 
     line_start = line.get_start()
     line_end = line.get_end()
@@ -526,12 +560,17 @@ def intersection_between_line_and_curve(
         t = (qp[0] * s[1] - qp[1] * s[0]) / rxs
         u = (qp[0] * r[1] - qp[1] * r[0]) / rxs
         if 0 <= t <= 1 and 0 <= u <= 1:
-            return [(t, line_start + t * line_vector)]
+            return [line_start + t * line_vector]
         return []
 
     # Case 2: Non-zero path_arc -> reconstruct circle center C and radius R
+    print("--------")
     chord = curve_end - curve_start
     chord_len = np.linalg.norm(chord)
+
+    if np.isclose(chord_len, 0):
+        return []
+
     chord_midpoint = (curve_start + curve_end) / 2
     perpendicular_to_chord = np.array([-chord[1], chord[0], 0]) / chord_len
     RADIUS = chord_len / (2 * np.sin(abs(theta) / 2))
@@ -582,7 +621,7 @@ def intersection_between_line_and_curve(
 
     for intersection in full_circle_intersections:
         # Lies on the arc
-        if not point_on_arc(CENTER, RADIUS, curve_start, curve_end, intersection):
+        if not point_on_arc(CENTER, RADIUS, curve_start, theta, intersection):
             continue
 
         # Lies on the line segment
