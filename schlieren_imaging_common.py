@@ -718,7 +718,7 @@ def make_air_refracted_rays(
     change_idx = 0
 
     for og_ray in og_rays:
-        first_intersections = intersection_between_line_and_curve(og_ray, air_pocket[1])
+        first_intersections = intersection_between_line_and_curve(og_ray, air_pocket.arcs[1])
 
         if len(first_intersections) == 0:
             new_rays.add(og_ray)
@@ -737,7 +737,7 @@ def make_air_refracted_rays(
         new_ray_a, new_ray_b = bend_line(og_ray, first_intersections[0], angle_change, bend_type="preserve_ending_x")
         new_ray.add(new_ray_a)
 
-        second_intersections = intersection_between_line_and_curve(new_ray_b, air_pocket[3])
+        second_intersections = intersection_between_line_and_curve(new_ray_b, air_pocket.arcs[3])
 
         if len(second_intersections) == 0:
             new_ray.add(new_ray_b)
@@ -763,11 +763,12 @@ def make_ray_creating_animation(rays: VGroup[Line | VGroup[Line]]) -> LaggedStar
     return LaggedStart(*[Create(ray) for ray in rays], lag_ratio=0)
 
 
-def reverse_line_directions(line: Line | VGroup) -> None:  # In place
+def reverse_line_directions(line: Line | VGroup, reverse_submobjects: bool = True) -> None:  # In place
     if isinstance(line, Line):
         line.reverse_direction()
     elif isinstance(line, VGroup):
-        line.submobjects.reverse()
+        if reverse_submobjects:
+            line.submobjects.reverse()
 
         for sub_line in line:
             reverse_line_directions(sub_line)

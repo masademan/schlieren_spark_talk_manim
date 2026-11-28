@@ -33,12 +33,12 @@ class SchlierenSetup(Scene):
 
         # print(max_x, max_y)
 
-        self.embed()
+        # self.embed()
 
         # -- Draw grid
-        grid, labels = make_grid(max_x, max_y, 0.5, font_size=16, flip_y_labels=True, do_grid=True)
-        self.add(grid)
-        self.add(labels)
+        # grid, labels = make_grid(max_x, max_y, 0.5, font_size=16, flip_y_labels=True, do_grid=True)
+        # self.add(grid)
+        # self.add(labels)
 
         # -- Add mirror
         mirror, center_of_curvature = make_mirror(
@@ -120,7 +120,8 @@ class SchlierenSetup(Scene):
 
         # -- Add air pocket
         air_pocket = make_air_pocket([5, 0, 0], 0.5, 2, 80, 80, LENS_COLOR, 0.5)
-        self.play(Create(air_pocket))
+        animated_air_pocket = air_pocket.copy()
+        self.play(Create(animated_air_pocket))
 
         # -- Draw obvious hot air refracted light rays
         refraction_reflected_light_rays = VGroup(*reflected_light_rays.copy()[1:3])
@@ -129,7 +130,7 @@ class SchlierenSetup(Scene):
         hot_air_angle_change = 10  # 10 deg for obvious, 4 deg for subtle
         hot_air_refracted_reflect_light_rays = make_air_refracted_rays(
             refraction_reflected_light_rays.copy(),
-            air_pocket,
+            air_pocket.copy(),
             [-hot_air_angle_change, hot_air_angle_change],
             blocker=blocker,
         )
@@ -150,7 +151,7 @@ class SchlierenSetup(Scene):
         cold_air_angle_change = hot_air_angle_change
         cold_air_refracted_reflect_light_rays = make_air_refracted_rays(
             refraction_reflected_light_rays.copy(),
-            air_pocket,
+            air_pocket.copy(),
             [cold_air_angle_change, -cold_air_angle_change],
             blocker=blocker,
         )
@@ -164,7 +165,7 @@ class SchlierenSetup(Scene):
         hot_air_angle_change = 4  # 10 deg for obvious, 4 deg for subtle
         hot_air_refracted_reflect_light_rays = make_air_refracted_rays(
             refraction_reflected_light_rays.copy(),
-            air_pocket,
+            air_pocket.copy(),
             [-hot_air_angle_change, hot_air_angle_change],
             blocker=blocker,
         )
@@ -178,7 +179,7 @@ class SchlierenSetup(Scene):
         cold_air_angle_change = hot_air_angle_change
         cold_air_refracted_reflect_light_rays = make_air_refracted_rays(
             refraction_reflected_light_rays.copy(),
-            air_pocket,
+            air_pocket.copy(),
             [cold_air_angle_change, -cold_air_angle_change],
             blocker=blocker,
         )
@@ -189,5 +190,5 @@ class SchlierenSetup(Scene):
         self.play(make_ray_uncreating_animation(cold_air_refracted_reflect_light_rays))
 
         # -- Remove grid
-        self.remove(grid)
-        self.remove(labels)
+        # self.remove(grid)
+        # self.remove(labels)
