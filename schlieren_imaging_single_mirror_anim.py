@@ -126,7 +126,7 @@ class SchlierenSetup(Scene):
         refraction_reflected_light_rays = VGroup(*reflected_light_rays.copy()[1:3])
         extra_reflected_light_rays = VGroup(reflected_light_rays[0].copy(), reflected_light_rays[3].copy())
 
-        hot_air_angle_change = 4
+        hot_air_angle_change = 4  # 10 deg for obvious, 4 deg for subtle
         hot_air_refracted_reflect_light_rays = make_air_refracted_rays(
             refraction_reflected_light_rays.copy(),
             air_pocket,
