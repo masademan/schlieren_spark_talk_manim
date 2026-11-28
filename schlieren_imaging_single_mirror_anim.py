@@ -121,7 +121,7 @@ class SchlierenSetup(Scene):
         # -- Add air pocket
         air_pocket = make_air_pocket([5, 0, 0], 0.5, 2, 80, 80, LENS_COLOR, 0.5)
         animated_air_pocket = air_pocket.copy()
-        self.play(Create(animated_air_pocket))
+        self.play(FadeIn(animated_air_pocket))
 
         # -- Draw obvious hot air refracted light rays
         refraction_reflected_light_rays = VGroup(*reflected_light_rays.copy()[1:3])
@@ -161,33 +161,36 @@ class SchlierenSetup(Scene):
         reverse_line_directions(cold_air_refracted_reflect_light_rays)
         self.play(make_ray_uncreating_animation(cold_air_refracted_reflect_light_rays))
 
-        # -- Draw subtle hot air refracted light rays
-        hot_air_angle_change = 4  # 10 deg for obvious, 4 deg for subtle
-        hot_air_refracted_reflect_light_rays = make_air_refracted_rays(
-            refraction_reflected_light_rays.copy(),
-            air_pocket.copy(),
-            [-hot_air_angle_change, hot_air_angle_change],
-            blocker=blocker,
-        )
-        self.play(make_ray_creating_animation(hot_air_refracted_reflect_light_rays))
+        # # -- Draw subtle hot air refracted light rays
+        # hot_air_angle_change = 4  # 10 deg for obvious, 4 deg for subtle
+        # hot_air_refracted_reflect_light_rays = make_air_refracted_rays(
+        #     refraction_reflected_light_rays.copy(),
+        #     air_pocket.copy(),
+        #     [-hot_air_angle_change, hot_air_angle_change],
+        #     blocker=blocker,
+        # )
+        # self.play(make_ray_creating_animation(hot_air_refracted_reflect_light_rays))
 
-        # -- Uncreate the subtle hot air refracted light rays
-        reverse_line_directions(hot_air_refracted_reflect_light_rays)
-        self.play(make_ray_uncreating_animation(hot_air_refracted_reflect_light_rays))
+        # # -- Uncreate the subtle hot air refracted light rays
+        # reverse_line_directions(hot_air_refracted_reflect_light_rays)
+        # self.play(make_ray_uncreating_animation(hot_air_refracted_reflect_light_rays))
 
-        # -- Draw subtle cold air refracted light rays
-        cold_air_angle_change = hot_air_angle_change
-        cold_air_refracted_reflect_light_rays = make_air_refracted_rays(
-            refraction_reflected_light_rays.copy(),
-            air_pocket.copy(),
-            [cold_air_angle_change, -cold_air_angle_change],
-            blocker=blocker,
-        )
-        self.play(make_ray_creating_animation(cold_air_refracted_reflect_light_rays))
+        # # -- Draw subtle cold air refracted light rays
+        # cold_air_angle_change = hot_air_angle_change
+        # cold_air_refracted_reflect_light_rays = make_air_refracted_rays(
+        #     refraction_reflected_light_rays.copy(),
+        #     air_pocket.copy(),
+        #     [cold_air_angle_change, -cold_air_angle_change],
+        #     blocker=blocker,
+        # )
+        # self.play(make_ray_creating_animation(cold_air_refracted_reflect_light_rays))
 
-        # -- Uncreate the subtle cold air refracted light rays
-        reverse_line_directions(cold_air_refracted_reflect_light_rays)
-        self.play(make_ray_uncreating_animation(cold_air_refracted_reflect_light_rays))
+        # # -- Uncreate the subtle cold air refracted light rays
+        # reverse_line_directions(cold_air_refracted_reflect_light_rays)
+        # self.play(make_ray_uncreating_animation(cold_air_refracted_reflect_light_rays))
+
+        # -- Uncreate the air pocket
+        self.play(FadeOut(animated_air_pocket))
 
         # -- Remove grid
         # self.remove(grid)
