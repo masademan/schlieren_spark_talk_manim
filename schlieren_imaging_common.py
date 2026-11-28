@@ -763,12 +763,12 @@ def make_ray_creating_animation(rays: VGroup[Line | VGroup[Line]]) -> LaggedStar
     return LaggedStart(*[Create(ray) for ray in rays], lag_ratio=0)
 
 
-def reverse_line_directions(line: Line | VGroup, reverse_submobjects: bool = True) -> None:  # In place
+def reverse_line_directions(line: Line | VGroup) -> None:  # In place
     if isinstance(line, Line):
         line.reverse_direction()
     elif isinstance(line, VGroup):
-        if reverse_submobjects:
-            line.submobjects.reverse()
+        # if reverse_submobjects:
+        #     line.submobjects.reverse()
 
         for sub_line in line:
             reverse_line_directions(sub_line)
