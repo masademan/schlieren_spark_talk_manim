@@ -759,9 +759,21 @@ def make_air_refracted_rays(
     return new_rays
 
 
-def make_ray_creating_animation(rays: VGroup[Line | VGroup[Line]]) -> list[Animation]:
+def make_ray_creating_animation(rays: VGroup[Line | VGroup[Line]]) -> LaggedStart:
     return LaggedStart(*[Create(ray) for ray in rays], lag_ratio=0)
 
 
-def make_ray_uncreating_animation(rays: VGroup[Line | VGroup[Line]]) -> list[Animation]:
+def reverse_line_directions(line: Line | VGroup) -> None:  # In place
+    if isinstance(line, Line):
+        line.reverse_direction()
+    elif isinstance(line, VGroup):
+        line.submobjects.reverse()
+
+        for sub_line in line:
+            reverse_line_directions(sub_line)
+    else:
+        raise TypeError(f"line is not a Line or VGroup, but a '{type(line).__name__}'")
+
+
+def make_ray_uncreating_animation(rays: VGroup[Line | VGroup[Line]]) -> LaggedStart:
     return LaggedStart(*[Uncreate(ray) for ray in rays], lag_ratio=0)

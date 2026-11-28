@@ -8,6 +8,7 @@ from schlieren_imaging_common import (
     make_blocker,
     make_air_pocket,
     make_air_refracted_rays,
+    reverse_line_directions,
     make_light_rays_from_point,
     make_ray_creating_animation,
     make_ray_uncreating_animation,
@@ -53,6 +54,7 @@ class SchlierenSetup(Scene):
             [6.5, 0, 0],
             -1,
         )
+        set_group_z_index(mirror, 2)
         self.add(mirror)
         center_of_curvature_point = center_of_curvature.get_center()
 
@@ -77,6 +79,7 @@ class SchlierenSetup(Scene):
         )
         blocker.align_to(camera_focus_point, UL)
         blocker.shift(0.05 * DOWN)
+        set_group_z_index(blocker, 2)
         self.add(blocker)
 
         # -- Add camera
@@ -87,72 +90,76 @@ class SchlierenSetup(Scene):
         self.add(camera_vgroup)
 
         # -- Draw light source rays
+        source_light_rays = make_light_rays_from_point(
+            light_focus_point,
+            mirror,
+            arc_start,
+            arc_end,
+            num_rays,
+            LIGHT_COLOR_A,
+        )
+
+        animated_source_light_rays = source_light_rays.copy()
+        self.play(make_ray_creating_animation(animated_source_light_rays))
+
+        # -- Draw reflected light rays
+        reflected_light_rays = make_light_rays_from_point(
+            camera_focus_point,
+            mirror,
+            arc_start,
+            arc_end,
+            num_rays,
+            light_ray_color=LIGHT_COLOR_B,
+            reverse_line_ends=True,
+            reverse_line_order=True,
+            extension_amount=dist_from_focal_point,
+            extension_direction=LEFT,
+        )
+
+        animated_reflected_light_rays = reflected_light_rays.copy()
+        self.play(make_ray_creating_animation(animated_reflected_light_rays))
+
+        # -- Uncreate non-refracted light rays
+        reverse_line_directions(animated_source_light_rays)
+        reverse_line_directions(animated_reflected_light_rays)
+        self.play(make_ray_uncreating_animation(animated_source_light_rays))
+        self.play(make_ray_uncreating_animation(animated_reflected_light_rays))
+
+        # -- Add air pocket
+        air_pocket = make_air_pocket([5, 0, 0], 0.5, 2, 80, 80, LENS_COLOR, 0.5)
+        self.play(Create(air_pocket))
+
+        # -- Draw hot air refracted light rays
+        refraction_reflected_light_rays = VGroup(*reflected_light_rays.copy()[1:3])
+        extra_reflected_light_rays = VGroup(reflected_light_rays[0].copy(), reflected_light_rays[3].copy())
+
+        hot_air_angle_change = 4
+        hot_air_refracted_reflect_light_rays = make_air_refracted_rays(
+            refraction_reflected_light_rays.copy(), air_pocket, [-hot_air_angle_change, hot_air_angle_change], blocker=blocker
+        )
         self.play(
-            make_ray_creating_animation(
-                make_light_rays_from_point(
-                    light_focus_point,
-                    mirror,
-                    arc_start,
-                    arc_end,
-                    num_rays,
-                    LIGHT_COLOR_A,
-                )
-            )
+            make_ray_creating_animation(hot_air_refracted_reflect_light_rays),
+            make_ray_creating_animation(extra_reflected_light_rays),
         )
 
-        # -- Draw reflected light rays
-        reflected_light_rays = make_light_rays_from_point(
-            camera_focus_point,
-            mirror,
-            arc_start,
-            arc_end,
-            num_rays,
-            light_ray_color=LIGHT_COLOR_B,
-            reverse_line_ends=True,
-            reverse_line_order=True,
-            extension_amount=dist_from_focal_point,
-            extension_direction=LEFT,
+        # -- Uncreate unnecessary light rays
+        reverse_line_directions(extra_reflected_light_rays)
+        self.play(make_ray_uncreating_animation(extra_reflected_light_rays))
+
+        # -- Uncreate the hot air refracted light rays
+        reverse_line_directions(hot_air_refracted_reflect_light_rays)
+        self.play(make_ray_uncreating_animation(hot_air_refracted_reflect_light_rays))
+
+        # -- Draw cold air refracted light rays
+        cold_air_angle_change = hot_air_angle_change
+        cold_air_refracted_reflect_light_rays = make_air_refracted_rays(
+            refraction_reflected_light_rays.copy(), air_pocket, [cold_air_angle_change, -cold_air_angle_change], blocker=blocker
         )
-        self.play(make_ray_creating_animation(reflected_light_rays))
+        self.play(make_ray_creating_animation(cold_air_refracted_reflect_light_rays))
 
-        # -- Add air pocket
-        air_pocket = make_air_pocket([5, 0, 0], 0.5, 2, 130, 60, LENS_COLOR, 0.5)
-        self.play(Create(air_pocket))
-
-        # -- Uncreate non-refracted light_rays
-        self.play(make_ray_uncreating_animation(reflected_light_rays))
-
-        """
-        # -- Draw reflected light rays
-        reflected_light_rays = make_light_rays_from_point(
-            camera_focus_point,
-            mirror,
-            arc_start,
-            arc_end,
-            num_rays,
-            light_ray_color=LIGHT_COLOR_B,
-            reverse_line_ends=True,
-            reverse_line_order=True,
-            extension_amount=dist_from_focal_point,
-            extension_direction=LEFT,
-        )
-        # set_group_z_index(camera_vgroup, 2)
-        # set_group_z_index(reflected_light_rays, 1)
-
-        # self.play(Create(reflected_light_rays))
-
-        # -- Add air pocket
-        air_pocket = make_air_pocket([5, 0, 0], 0.5, 2, 130, 60, LENS_COLOR, 0.5)
-        self.play(Create(air_pocket))
-
-        # -- Intersetion test
-        hot_air_refracted_reflect_light_rays = make_air_refracted_rays(reflected_light_rays, air_pocket, [-10, 10], blocker=blocker)
-        cold_air_refracted_reflect_light_rays = make_air_refracted_rays(reflected_light_rays, air_pocket, [10, -10], blocker=blocker)
-
-        # self.play(*make_ray_creating_animation(hot_air_refracted_reflect_light_rays))
-        self.play(*make_ray_creating_animation(cold_air_refracted_reflect_light_rays))
-        # self.play(*make_ray_creating_animation(reflected_light_rays))
-        """
+        # -- Uncreate the cold air refracted light rays
+        reverse_line_directions(cold_air_refracted_reflect_light_rays)
+        self.play(make_ray_uncreating_animation(cold_air_refracted_reflect_light_rays))
 
         # -- Remove grid
         self.remove(grid)
