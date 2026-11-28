@@ -10,6 +10,7 @@ from schlieren_imaging_common import (
     make_air_refracted_rays,
     make_light_rays_from_point,
     make_ray_creating_animation,
+    make_ray_uncreating_animation,
     LIGHT_COLOR_A,
     LIGHT_COLOR_B,
     LENS_COLOR,
@@ -82,11 +83,12 @@ class SchlierenSetup(Scene):
         camera = Camera(0.5, 1, 0.5, 0.25, angle_deg=0)
         camera.align_with_point_to_lens(camera_focus_point + dist_from_focal_point * LEFT)
         camera_vgroup = camera.create_camera(CAMERA_COLOR, CAMERA_COLOR)
+        set_group_z_index(camera_vgroup, 2)
         self.add(camera_vgroup)
 
         # -- Draw light source rays
         self.play(
-            *make_ray_creating_animation(
+            make_ray_creating_animation(
                 make_light_rays_from_point(
                     light_focus_point,
                     mirror,
@@ -97,6 +99,28 @@ class SchlierenSetup(Scene):
                 )
             )
         )
+
+        # -- Draw reflected light rays
+        reflected_light_rays = make_light_rays_from_point(
+            camera_focus_point,
+            mirror,
+            arc_start,
+            arc_end,
+            num_rays,
+            light_ray_color=LIGHT_COLOR_B,
+            reverse_line_ends=True,
+            reverse_line_order=True,
+            extension_amount=dist_from_focal_point,
+            extension_direction=LEFT,
+        )
+        self.play(make_ray_creating_animation(reflected_light_rays))
+
+        # -- Add air pocket
+        air_pocket = make_air_pocket([5, 0, 0], 0.5, 2, 130, 60, LENS_COLOR, 0.5)
+        self.play(Create(air_pocket))
+
+        # -- Uncreate non-refracted light_rays
+        self.play(make_ray_uncreating_animation(reflected_light_rays))
 
         """
         # -- Draw reflected light rays

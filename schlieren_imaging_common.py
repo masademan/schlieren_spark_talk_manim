@@ -760,8 +760,8 @@ def make_air_refracted_rays(
 
 
 def make_ray_creating_animation(rays: VGroup[Line | VGroup[Line]]) -> list[Animation]:
-    return [Create(ray) for ray in rays]
+    return LaggedStart(*[Create(ray) for ray in rays], lag_ratio=0)
 
 
 def make_ray_uncreating_animation(rays: VGroup[Line | VGroup[Line]]) -> list[Animation]:
-    return [Uncreate(ray) for ray in rays]
+    return LaggedStart(*[Uncreate(ray) for ray in rays], lag_ratio=0)
