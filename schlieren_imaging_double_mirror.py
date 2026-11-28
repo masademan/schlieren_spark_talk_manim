@@ -5,8 +5,9 @@ from schlieren_imaging_common import (
     Camera,
     make_mirror,
     make_blocker,
+    set_group_z_index,
     make_light_rays_from_point,
-    make_light_rays_between_mirrors,
+    make_light_rays_between_curves,
     LIGHT_COLOR_A,
     LIGHT_COLOR_B,
     CAMERA_COLOR,
@@ -30,6 +31,7 @@ class SchlierenSetup(Scene):
             mirror_center_a,
             -1,
         )
+        set_group_z_index(mirror_a, 2)
         self.add(mirror_a)
 
         mirror_b, _ = make_mirror(
@@ -38,13 +40,14 @@ class SchlierenSetup(Scene):
             mirror_center_b,
             1,
         )
+        set_group_z_index(mirror_b, 2)
         self.add(mirror_b)
 
         # -- Add parallel light rays
         arc_start = 0.05
         arc_end = 1 - arc_start
         num_rays = 4
-        parallel_light_rays = make_light_rays_between_mirrors(
+        parallel_light_rays = make_light_rays_between_curves(
             mirror_a, mirror_b, arc_start, arc_end, arc_end, arc_start, num_rays, LIGHT_COLOR_B
         )
         self.add(parallel_light_rays)

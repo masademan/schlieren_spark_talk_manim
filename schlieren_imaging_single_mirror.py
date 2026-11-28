@@ -5,6 +5,7 @@ from schlieren_imaging_common import (
     Camera,
     make_mirror,
     make_blocker,
+    set_group_z_index,
     make_light_rays_from_point,
     LIGHT_COLOR_A,
     LIGHT_COLOR_B,
@@ -23,6 +24,7 @@ class SchlierenSetup(Scene):
             [6.5, 0, 0],
             -1,
         )
+        set_group_z_index(mirror, 2)
         self.add(mirror)
         center_of_curvature_point = center_of_curvature.get_center()
 

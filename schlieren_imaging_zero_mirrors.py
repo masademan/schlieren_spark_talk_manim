@@ -5,6 +5,7 @@ from schlieren_imaging_common import (
     Camera,
     make_lens,
     make_blocker,
+    set_group_z_index,
     make_light_rays_from_point,
     make_light_rays_between_curves,
     LIGHT_COLOR_A,
@@ -27,6 +28,7 @@ class SchlierenSetup(Scene):
             [3.5, 0, 0],
             lens_opacity=lens_opacity,
         )
+        set_group_z_index(lens_a_data["lens"], 2)
         self.add(lens_a_data["lens"])
 
         lens_b_data = make_lens(
@@ -35,6 +37,7 @@ class SchlierenSetup(Scene):
             [-2, 0, 0],
             lens_opacity=lens_opacity,
         )
+        set_group_z_index(lens_b_data["lens"], 2)
         self.add(lens_b_data["lens"])
 
         # -- Add light source

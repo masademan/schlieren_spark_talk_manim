@@ -7,6 +7,7 @@ from schlieren_imaging_common import (
     make_mirror,
     make_blocker,
     make_air_pocket,
+    set_group_z_index,
     make_air_refracted_rays,
     reverse_line_directions,
     make_light_rays_from_point,
@@ -18,14 +19,6 @@ from schlieren_imaging_common import (
     CAMERA_COLOR,
     BLOCKER_COLOR,
 )
-
-
-# Helpers
-def set_group_z_index(group: VGroup, z_index: int):
-    group.z_index = z_index
-    for submob in group.family_members_with_points():
-        submob.z_index = z_index
-    return group
 
 
 # Scene
@@ -135,7 +128,10 @@ class SchlierenSetup(Scene):
 
         hot_air_angle_change = 4
         hot_air_refracted_reflect_light_rays = make_air_refracted_rays(
-            refraction_reflected_light_rays.copy(), air_pocket, [-hot_air_angle_change, hot_air_angle_change], blocker=blocker
+            refraction_reflected_light_rays.copy(),
+            air_pocket,
+            [-hot_air_angle_change, hot_air_angle_change],
+            blocker=blocker,
         )
         self.play(
             make_ray_creating_animation(hot_air_refracted_reflect_light_rays),
@@ -153,7 +149,10 @@ class SchlierenSetup(Scene):
         # -- Draw cold air refracted light rays
         cold_air_angle_change = hot_air_angle_change
         cold_air_refracted_reflect_light_rays = make_air_refracted_rays(
-            refraction_reflected_light_rays.copy(), air_pocket, [cold_air_angle_change, -cold_air_angle_change], blocker=blocker
+            refraction_reflected_light_rays.copy(),
+            air_pocket,
+            [cold_air_angle_change, -cold_air_angle_change],
+            blocker=blocker,
         )
         self.play(make_ray_creating_animation(cold_air_refracted_reflect_light_rays))
 

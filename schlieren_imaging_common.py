@@ -777,3 +777,10 @@ def reverse_line_directions(line: Line | VGroup) -> None:  # In place
 
 def make_ray_uncreating_animation(rays: VGroup[Line | VGroup[Line]]) -> LaggedStart:
     return LaggedStart(*[Uncreate(ray) for ray in rays], lag_ratio=0)
+
+
+def set_group_z_index(group: VGroup, z_index: int):
+    group.z_index = z_index
+    for submob in group.family_members_with_points():
+        submob.z_index = z_index
+    return group
