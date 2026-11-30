@@ -21,6 +21,22 @@ from schlieren_imaging_common import (
 )
 
 
+def make_colored_area_in_air_pocket(
+    air_pocket: ArcPolygon,
+    radius: int | float,
+    colors: list[ManimColor] = [WHITE, DARK_GRAY],
+    opacitities: list[float] = [0.5, 0.7],
+    buffer: int | float = 0,
+) -> VGroup[Circle]:
+    top_circle = Circle(radius, colors[0], fill_opacity=opacitities[0])
+    top_circle.shift(air_pocket.get_top() - top_circle.get_top() + buffer * DOWN)
+
+    bottom_circle = Circle(radius, colors[1], fill_opacity=opacitities[1])
+    bottom_circle.shift(air_pocket.get_bottom() - bottom_circle.get_bottom() + buffer * UP)
+
+    return VGroup(top_circle, bottom_circle)
+
+
 # Scene
 class SchlierenSetup(Scene):
     def construct(self):
@@ -83,7 +99,7 @@ class SchlierenSetup(Scene):
         self.add(camera_vgroup)
 
         # -- Draw light source rays
-        self.wait(2)  # Edit later to fit speaking rate
+        # self.wait(2)  # Edit later to fit speaking rate
         source_light_rays = make_light_rays_from_point(
             light_focus_point,
             mirror,
@@ -97,7 +113,7 @@ class SchlierenSetup(Scene):
         self.play(make_ray_creating_animation(animated_source_light_rays))
 
         # -- Draw reflected light rays
-        self.wait(2)  # Edit later to fit speaking rate
+        # self.wait(2)  # Edit later to fit speaking rate
         reflected_light_rays = make_light_rays_from_point(
             camera_focus_point,
             mirror,
@@ -115,20 +131,20 @@ class SchlierenSetup(Scene):
         self.play(make_ray_creating_animation(animated_reflected_light_rays))
 
         # -- Uncreate non-refracted light rays
-        self.wait(2)  # Edit later to fit speaking rate
+        # self.wait(2)  # Edit later to fit speaking rate
         reverse_line_directions(animated_source_light_rays)
         reverse_line_directions(animated_reflected_light_rays)
         self.play(make_ray_uncreating_animation(animated_source_light_rays))
         self.play(make_ray_uncreating_animation(animated_reflected_light_rays))
 
         # -- Add air pocket
-        self.wait(2)  # Edit later to fit speaking rate
+        # self.wait(2)  # Edit later to fit speaking rate
         air_pocket = make_air_pocket([5, 0, 0], 0.5, 2, 80, 80, LENS_COLOR, 0.5)
         animated_air_pocket = air_pocket.copy()
         self.play(FadeIn(animated_air_pocket))
 
         # -- Draw obvious hot air refracted light rays
-        self.wait(2)  # Edit later to fit speaking rate
+        # self.wait(2)  # Edit later to fit speaking rate
         refraction_reflected_light_rays = VGroup(*reflected_light_rays.copy()[1:3])
         extra_reflected_light_rays = VGroup(reflected_light_rays[0].copy(), reflected_light_rays[3].copy())
 
@@ -145,17 +161,28 @@ class SchlierenSetup(Scene):
         )
 
         # -- Uncreate unnecessary light rays
-        self.wait(2)  # Edit later to fit speaking rate
+        # self.wait(2)  # Edit later to fit speaking rate
         reverse_line_directions(extra_reflected_light_rays)
         self.play(make_ray_uncreating_animation(extra_reflected_light_rays))
 
-        # -- Uncreate the obvious hot air refracted light rays
-        self.wait(2)  # Edit later to fit speaking rate
+        # -- Draw colors we see the hot air pocket as
+        # self.wait(2)  # Edit later to fit speaking rate
+        colored_area_hot_air = make_colored_area_in_air_pocket(air_pocket, 0.25, opacitities=[0.5, 0.7], buffer=0.05)
+        self.play(FadeIn(colored_area_hot_air))
+
+        # -- Uncreate the obvious hot air refracted light rays and air pocket colors
+        # self.wait(2)  # Edit later to fit speaking rate
         reverse_line_directions(hot_air_refracted_reflect_light_rays)
-        self.play(make_ray_uncreating_animation(hot_air_refracted_reflect_light_rays))
+        self.play(
+            LaggedStart(
+                make_ray_uncreating_animation(hot_air_refracted_reflect_light_rays),
+                FadeOut(colored_area_hot_air),
+                lag_ratio=0.6,
+            )
+        )
 
         # -- Draw obvious cold air refracted light rays
-        self.wait(2)  # Edit later to fit speaking rate
+        # self.wait(2)  # Edit later to fit speaking rate
         cold_air_angle_change = hot_air_angle_change
         cold_air_refracted_reflect_light_rays = make_air_refracted_rays(
             refraction_reflected_light_rays.copy(),
@@ -165,41 +192,23 @@ class SchlierenSetup(Scene):
         )
         self.play(make_ray_creating_animation(cold_air_refracted_reflect_light_rays))
 
-        # -- Uncreate the obvious cold air refracted light rays
-        self.wait(2)  # Edit later to fit speaking rate
+        # -- Draw colors we see the cold air pocket as
+        # self.wait(2)  # Edit later to fit speaking rate
+        colored_area_cold_air = make_colored_area_in_air_pocket(
+            air_pocket, 0.25, opacitities=[0.7, 0.5], colors=[DARK_GRAY, WHITE], buffer=0.1
+        )
+        self.play(FadeIn(colored_area_cold_air))
+
+        # -- Uncreate the obvious cold air refracted light rays and air pocket colors
+        # self.wait(2)  # Edit later to fit speaking rate
         reverse_line_directions(cold_air_refracted_reflect_light_rays)
-        self.play(make_ray_uncreating_animation(cold_air_refracted_reflect_light_rays))
-
-        # # -- Draw subtle hot air refracted light rays
-        # hot_air_angle_change = 4  # 10 deg for obvious, 4 deg for subtle
-        # hot_air_refracted_reflect_light_rays = make_air_refracted_rays(
-        #     refraction_reflected_light_rays.copy(),
-        #     air_pocket.copy(),
-        #     [-hot_air_angle_change, hot_air_angle_change],
-        #     blocker=blocker,
-        # )
-        # self.play(make_ray_creating_animation(hot_air_refracted_reflect_light_rays))
-
-        # # -- Uncreate the subtle hot air refracted light rays
-        # reverse_line_directions(hot_air_refracted_reflect_light_rays)
-        # self.play(make_ray_uncreating_animation(hot_air_refracted_reflect_light_rays))
-
-        # # -- Draw subtle cold air refracted light rays
-        # cold_air_angle_change = hot_air_angle_change
-        # cold_air_refracted_reflect_light_rays = make_air_refracted_rays(
-        #     refraction_reflected_light_rays.copy(),
-        #     air_pocket.copy(),
-        #     [cold_air_angle_change, -cold_air_angle_change],
-        #     blocker=blocker,
-        # )
-        # self.play(make_ray_creating_animation(cold_air_refracted_reflect_light_rays))
-
-        # # -- Uncreate the subtle cold air refracted light rays
-        # reverse_line_directions(cold_air_refracted_reflect_light_rays)
-        # self.play(make_ray_uncreating_animation(cold_air_refracted_reflect_light_rays))
-
-        # # -- Uncreate the air pocket
-        # self.play(FadeOut(animated_air_pocket))
+        self.play(
+            LaggedStart(
+                make_ray_uncreating_animation(cold_air_refracted_reflect_light_rays),
+                FadeOut(colored_area_cold_air),
+                lag_ratio=0.6,
+            )
+        )
 
         # -- Remove grid
         # self.remove(grid)
