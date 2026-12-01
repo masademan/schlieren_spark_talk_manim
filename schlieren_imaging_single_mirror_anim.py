@@ -51,12 +51,13 @@ class SchlierenSetup(Scene):
 
         # self.embed()
 
-        # -- Draw grid
+        # -- Setup scene
+        # # -- Draw grid
         # grid, labels = make_grid(max_x, max_y, 0.5, font_size=16, flip_y_labels=True, do_grid=True)
         # self.add(grid)
         # self.add(labels)
 
-        # -- Add mirror
+        # # -- Add mirror
         mirror, center_of_curvature = make_mirror(
             3,
             5.5,
@@ -67,7 +68,7 @@ class SchlierenSetup(Scene):
         self.add(mirror)
         center_of_curvature_point = center_of_curvature.get_center()
 
-        # -- Add light source
+        # # -- Add light source
         focus_offset = 0.255
         light_focus_point = center_of_curvature_point + focus_offset * UP
         arc_start = 0.05
@@ -79,7 +80,7 @@ class SchlierenSetup(Scene):
         camera_focus_point = center_of_curvature_point + focus_offset * DOWN
         dist_from_focal_point = 0.65
 
-        # -- Add blocker
+        # # -- Add blocker
         blocker = make_blocker(
             0.2,
             0.4,
@@ -91,7 +92,7 @@ class SchlierenSetup(Scene):
         set_group_z_index(blocker, 2)
         self.add(blocker)
 
-        # -- Add camera
+        # # -- Add camera
         camera = Camera(0.5, 1, 0.5, 0.25, angle_deg=0)
         camera.align_with_point_to_lens(camera_focus_point + dist_from_focal_point * LEFT)
         camera_vgroup = camera.create_camera(CAMERA_COLOR, CAMERA_COLOR)
