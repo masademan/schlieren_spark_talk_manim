@@ -445,8 +445,6 @@ class Refraction(Scene):
 
         refractive_material = VGroup(medium_separator_top, refractive_material_body, medium_separator_bottom)
 
-        # self.embed()
-
         # -- Creating background
         MATERIAL_TYPE_A = "vacuum"
         MATERIAL_TYPE_B = "glass"
