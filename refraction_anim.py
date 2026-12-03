@@ -463,7 +463,7 @@ class Refraction(Scene):
         self.play(Write(material_text_a), Write(material_text_b), run_time=2.5)
 
         # -- Draw light waves A
-        self.wait(2)  # Edit later to fit speaking rate
+        self.wait(5)  # Edit later to fit speaking rate
         INCIDENT_ANGLE = 20
         WAVE_WIDTH = 1
         INCIDENT_WAVELENGTH = 0.5
@@ -474,7 +474,7 @@ class Refraction(Scene):
         self.play(Create(light_waves_a), rate_func=linear)
 
         # -- Animate light waves A pt. 1
-        self.wait(2)  # Edit later to fit speaking rate
+        self.wait(5)  # Edit later to fit speaking rate
         self.play(offset_a.animate(run_time=7, rate_func=rate_func_ramp_up).set_value(8))
 
         # -- Animate light waves A pt. 2
