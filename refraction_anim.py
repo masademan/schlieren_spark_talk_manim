@@ -463,7 +463,7 @@ class Refraction(Scene):
         self.play(Write(material_text_a), Write(material_text_b), run_time=2.5)
 
         # -- Draw light waves A
-        self.wait(5)  # Edit later to fit speaking rate
+        self.wait(12)  # Edit later to fit speaking rate
         INCIDENT_ANGLE = 20
         WAVE_WIDTH = 1
         INCIDENT_WAVELENGTH = 0.5
